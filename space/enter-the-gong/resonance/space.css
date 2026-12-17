@@ -135,15 +135,15 @@ body,body header,body header *,#stage,#stage *{-webkit-user-select:none;user-sel
 .ring-mode #water-choice button,.ring-mode #stoneIndex button{-webkit-tap-highlight-color:transparent}
 
 
-#mandala-count{position:absolute;z-index:2;top:85%;left:50%;transform:translateX(-50%);white-space:pre;pointer-events:none;font:400 11px/1.5 system-ui;letter-spacing:.16em;color:#e8c8a1;text-shadow:0 1px 6px #000}
-@media(max-height:600px){#mandala-count{top:auto;bottom:14px}.ring-mode:has(#mandala-count:not([hidden])) #stoneIndex{display:none}}
+
+
 
 
 #study:not([hidden]){position:absolute;z-index:5;bottom:max(8px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center}
 #study output{position:absolute;bottom:100%;font:14px/1.8 Tide,serif;letter-spacing:.14em;white-space:nowrap;color:#ffe0af;text-shadow:0 1px 6px #080406}
 #study button{width:clamp(44px,11vw,65px);height:44px;text-align:center;letter-spacing:.14em;color:#d1b79e;font:12px system-ui;touch-action:manipulation;background:none;-webkit-tap-highlight-color:transparent}
 #study button[aria-pressed=true]{text-shadow:0 0 10px #ffb266;color:#fff3d8;text-decoration:underline;text-underline-offset:7px}
-#stage:has(#study:not([hidden])) :is(#stoneIndex,#mandala-count){display:none}
+#stage:has(#study:not([hidden])) #stoneIndex{display:none}
 #backStones:not([hidden]){position:absolute;z-index:5;top:12%;right:5%;height:44px;color:#ffdbac;font:14px Tide,serif}
 @media(max-height:580px){#stage:has(#study) #water-choice{top:71%}#study output{display:none}}
 

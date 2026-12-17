@@ -1,4 +1,4 @@
-import {pathFor,init,settings,remember,pageId} from '/routes.mjs?v=20261217093203115';
+import {pathFor,init,settings,remember,pageId} from '/routes.mjs?v=20261217101801304';
 const vertex=`#version 300 es
 precision highp float;
 in vec3 pos;
@@ -8,12 +8,14 @@ uniform vec3 spiral;
 uniform vec4 camera;
 uniform vec4 pulse;
 uniform float size;
+uniform float density;
 out vec3 tint;
 out float intensity;
 mat2 rot(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
 void main(){
  vec3 p=pos;
  float n=float(gl_VertexID),s=fract(sin(n*13.392)*4251.2),mode=pulse.z;
+ if(density<1. && fract(n*.754877666)>density){gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=1.;tint=vec3(0.);intensity=0.;return;}
  float a=atan(p.y,p.x),r=length(p.xy),t=pulse.x,amp=pulse.y;
  float wave=sin(6.*a+t*1.25+r*6.)*cos(3.*a-t*.5);
  float iris=.5+.5*cos(t*.38);
@@ -170,6 +172,7 @@ export function depthStudy(stage,canvas,language,motion,refresh,seal,halo,format
  gl.useProgram(program);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
  const loc=key=>gl.getUniformLocation(program,key);
  const camera=loc('camera'),pulse=loc('pulse'),size=loc('size');
+ const density=loc('density');
  const attrib=gl.getAttribLocation(program,'pos');
  const second=gl.getAttribLocation(program,'lotus'),journey=loc('journey');
  gl.enableVertexAttribArray(attrib);
@@ -183,6 +186,9 @@ export function depthStudy(stage,canvas,language,motion,refresh,seal,halo,format
  const shape=[.14,1,0],poses=[[.14,1,0],[0,0,0],[.73,0,0],[1,0,1]];
  let merge=finale?1:0;
  if(finale)shape.splice(0,3,...poses[3]);
+ const cfg={form:formation(),hold:17,fall:6,density:100,grain:100,flow:100,light:100};
+ let tuning=false,particleTime=0;
+
  const cycle=document.createElement('button');
  function setPhase(id){
    mode=id;elapsed=0;automatic=false;update();refresh();
@@ -281,14 +287,17 @@ export function depthStudy(stage,canvas,language,motion,refresh,seal,halo,format
      if(!ready)return;
      if(fusion){
        const dt=last?Math.min(.25,Math.max(0,time-last)):0;
-       const duration=spiral?formation():30;
+       if(tuning&&!motion.matches)particleTime+=dt*cfg.flow/100;
+       const duration=spiral?(tuning?cfg.form:formation()):30;
        const rate=spiral?30/duration:1;
        if(!panel.hidden&&automatic&&!motion.matches){
-         elapsed+=dt*(mode===4?1:rate);
+         if(tuning&&mode===4){
+           if(merge>=1)elapsed+=dt*(elapsed<17?17/cfg.hold:elapsed<23?6/cfg.fall:1);
+         }else elapsed+=dt*(mode===4?1:rate);
          if(elapsed>=[7,8,10,spiral?26:12][mode-1]){mode=mode%4+1;elapsed=0;update()}
        }
        if(spiral){
-         if(!motion.matches&&!panel.hidden)clock+=dt;
+         if(!motion.matches&&!panel.hidden)clock+=dt*cfg.flow/100;
          const end=mode===4&&!motion.matches;
          collapse=end?smooth((elapsed-17)/6):motion.matches?0:Math.max(0,collapse-dt*rate/2.6);
          point=end?smooth((elapsed-21)/2)*(1-smooth((elapsed-23.4)/1.3)):0;
@@ -320,8 +329,9 @@ export function depthStudy(stage,canvas,language,motion,refresh,seal,halo,format
      last=time;
      const tilt=pitch+.22*(1-merge);
      gl.uniform4f(camera,yaw,tilt,eye,merge);
-     gl.uniform4f(pulse,time,amp,ready,brightness*Math.min(1,dim/820));
-     gl.uniform1f(size,Math.max(1,dim/640));
+     gl.uniform1f(density,cfg.density/100);
+     gl.uniform4f(pulse,tuning?particleTime:time,amp,ready,brightness*cfg.light/100*Math.min(1,dim/820));
+     gl.uniform1f(size,Math.max(1,dim/640)*cfg.grain/100);
      gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.POINTS,0,115200);
      g.save();g.globalCompositeOperation='lighter';
      g.drawImage(buffer,x-r*1.7,y-r*1.7,3.4*r,3.4*r);

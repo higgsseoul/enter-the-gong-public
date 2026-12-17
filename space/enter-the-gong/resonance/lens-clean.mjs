@@ -1,7 +1,7 @@
-import {pathFor,init,settings,remember,pageId} from '/routes.mjs?v=20261217093203115';
-import {waterChoices} from './water-options.mjs?v=20261217093203115';
-import {depthStudy} from './depth-clean.mjs?v=20261217093203115';
-import {orbitStones,drawBasalt,studyControls,animateSeal} from './celestial.mjs?v=20261217093203115';
+import {pathFor,init,settings,remember,pageId} from '/routes.mjs?v=20261217101801304';
+import {waterChoices} from './water-options.mjs?v=20261217101801304';
+import {depthStudy} from './depth-clean.mjs?v=20261217101801304';
+import {orbitStones,drawBasalt,studyControls,animateSeal} from './celestial.mjs?v=20261217101801304';
 const names={
  ko:['귀일','空','몸','울림','흔적','만남'],en:['RETURN TO ONE','VOID','BODY','RESONANCE','TRACES','ENCOUNTER'],
  ja:['帰一','空','身体','響き','痕跡','出会い'],'zh-Hans':['归一','空','身体','回响','痕迹','相遇'],
@@ -207,8 +207,6 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
  if(settings().get('view')==='stones')zoom=goal=1;
  const explored=new Set();
  const petals=Array(6).fill(0);
- const counter=document.createElement('output');
- counter.id='mandala-count';stage.append(counter);
  let union=0;
  const volume=depthStudy(stage,canvas,language,motion,()=>{dirty=true},seal,halo,formation);
  const study=volume||studyControls(stage,language,()=>{dirty=true});
@@ -282,7 +280,7 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
    if(history.state?.turn!=null){turn=target=history.state.turn;zoom=goal=history.state.goal}
    display(settings().get('page'));
  }
- fetch('/projects.json?v=20261217093203115').then(r=>r.json()).then(data=>{
+ fetch('/projects.json?v=20261217101801304').then(r=>r.json()).then(data=>{
    routes=Object.fromEntries(data['enter-the-gong'].routes.map(r=>[r.id,r]));
    if(settings().has('page'))restore();
  }).catch(()=>{routes=null});
@@ -486,10 +484,6 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
      }
      canvas.dataset.explored=explored.size;
      canvas.dataset.mandala=union.toFixed(2);
-     counter.hidden=!!page||zoom<.83;
-     const count=preview?6:explored.size;
-     const text=({ko:'만다라',ja:'曼荼羅','zh-Hans':'曼荼罗',en:'MANDALA',ru:'МАНДАЛА'})[lang]+'  '+count+' / 6'+(count===6?'  ✓':'');
-     if(counter.textContent!==text)counter.textContent=text;
      redrawChoices(page,zoom,turn,lang);
      buttons.forEach((b,i)=>{b.setAttribute('aria-label',names[lang][i]);b.setAttribute('aria-current',String(i===wrap(turn)))});
      canvas.setAttribute('aria-label',names[lang][wrap(turn)]);
