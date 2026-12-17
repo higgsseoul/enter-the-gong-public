@@ -15,6 +15,7 @@ export function remember(value){
  try{localStorage.setItem('gong-language',value)}catch{}
 }
 export function destination(){
+ if(slug()==='start')return '/';
  const legacy=new URLSearchParams(location.search);
  remember(legacy.get('lang'));
  const oldPage=slug().match(/^site\/enter-the-gong\/([a-z-]+)$/)?.[1];
@@ -22,6 +23,9 @@ export function destination(){
  return pathFor(id);
 }
 export function init(){
+ if(window===window.top && 'serviceWorker' in navigator){
+   navigator.serviceWorker.register('/refresh.js',{updateViaCache:'none'}).catch(()=>{});
+ }
  const path=destination();
  if(location.pathname+location.search+location.hash!==path)history.replaceState(history.state,'',path);
 }

@@ -1,1 +1,1 @@
-import {destination} from '/routes.mjs?v=fold2';location.replace(destination());
+import {destination} from '/routes.mjs?v=20261217093203115';location.replace(destination());

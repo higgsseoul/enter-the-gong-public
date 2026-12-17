@@ -1,4 +1,4 @@
-import {pathFor,init,settings,remember,pageId} from '/routes.mjs';
+import {pathFor,init,settings,remember,pageId} from '/routes.mjs?v=20261217093203115';
 const vertex=`#version 300 es
 precision highp float;
 in vec3 pos;

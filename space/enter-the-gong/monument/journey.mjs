@@ -1,8 +1,8 @@
-import { gatewayLight } from './gateway-light.mjs';
-import { spatialReady } from './journey-bridge.mjs';
-import { naturalField } from './natural-field.mjs';
-import { weather } from './public-program.mjs';
-import { defaultEffects,validEffects } from './effects-settings.mjs';
+import { gatewayLight } from './gateway-light.mjs?v=20261217093203115';
+import { spatialReady } from './journey-bridge.mjs?v=20261217093203115';
+import { naturalField } from './natural-field.mjs?v=20261217093203115';
+import { weather } from './public-program.mjs?v=20261217093203115';
+import { defaultEffects,validEffects } from './effects-settings.mjs?v=20261217093203115';
 
 const stops = new Set(['chaos','void','connection','return']);
 const address = new URL('./',import.meta.url);
@@ -33,7 +33,7 @@ export function launchJourney({ language, soundMessage }) {
       if (stops.has(event.data.chapter)) foyer.querySelector(`.chapters [data-chapter="${event.data.chapter}"]`)?.click();
     });
   }
-  fetch(new URL('effects-settings.json',address),{cache:'no-store'})
+  fetch(new URL('effects-settings.json?v=20261217093203115',address),{cache:'no-store'})
     .then(response=>response.ok?response.json():null)
     .then(record=>{if(record && !draftReceived) applyEffects(record.settings);}).catch(()=>{});
   const choose = event => light.select(event.detail);

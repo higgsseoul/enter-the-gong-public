@@ -1,5 +1,5 @@
-import { touchField } from './touch-field.mjs';
-import { defaultEffects } from './effects-settings.mjs';
+import { touchField } from './touch-field.mjs?v=20261217093203115';
+import { defaultEffects } from './effects-settings.mjs?v=20261217093203115';
 
 const TAU = Math.PI * 2;
 const wrap = v => v - Math.floor(v);
