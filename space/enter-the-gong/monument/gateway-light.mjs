@@ -15,7 +15,30 @@ export function gatewayLight(foyer, field, effects) {
   const corona = Array.from({length:52}, () => ({angle:random()*TAU,distance:1.08+random()**2*2.9,phase:random()*TAU,alpha:.18+random()*.6}));
   let ambientTime=0;
   let windTime=0;
-  let cloudTime=0;
+  let cloudTime=0,cloudRate;
+  function setCloud(percent){
+    if(!Number.isInteger(percent)||percent<0||percent>300)return;
+    cloudRate=percent/100;
+    foyer.dataset.cloudSpeed=String(percent);
+  }
+  if(location.hostname==='enterthegong.art'){
+    let revision=-1;
+    async function sync(){
+      if(document.hidden)return;
+      try{
+        const res=await fetch('/tuning.json?slot='+Math.floor(Date.now()/30000),{cache:'no-store'});
+        if(!res.ok)return;
+        const data=await res.json();
+        if(!Number.isSafeInteger(data.revision)||data.revision<=revision)return;
+        revision=data.revision;setCloud(data.cloudSpeed??100);
+      }catch{}
+    }
+    sync();setInterval(sync,30000);document.addEventListener('visibilitychange',sync);
+  }else if(window!==parent&&location.search.includes('effects-preview')){
+    window.addEventListener('message',e=>{
+      if(e.origin===location.origin&&e.source===parent&&e.data?.type==='cloud-preview')setCloud(e.data.speed);
+    });
+  }
   let chapterTime=0;
   let previous='chaos';
   let previousTime=0;
@@ -117,7 +140,7 @@ export function gatewayLight(foyer, field, effects) {
       const step=Math.min(.12,(now-last)/1000);
       ambientTime+=step;
       windTime+=step*effects.windSpeed;
-      cloudTime+=step*effects.cloudSpeed;
+      cloudTime+=step*(cloudRate??effects.cloudSpeed);
       chapterTime+=step;
       advanceWake(step,now);
       while (releases.length && ambientTime-releases[0].at>=1.45) releases.shift();

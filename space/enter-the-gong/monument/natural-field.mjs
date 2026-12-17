@@ -1,5 +1,5 @@
-import { touchField } from './touch-field.mjs?v=20261217111351232';
-import { defaultEffects } from './effects-settings.mjs?v=20261217111351232';
+import { touchField } from './touch-field.mjs?v=20261217112231185';
+import { defaultEffects } from './effects-settings.mjs?v=20261217112231185';
 
 const TAU = Math.PI * 2;
 const wrap = v => v - Math.floor(v);
@@ -8,12 +8,12 @@ const smooth = t => t*t*(3-2*t);
 
 function cloudTexture(sample) {
   const texture=document.createElement('canvas');
-  texture.width=320;
-  texture.height=72;
+  texture.width=896;
+  texture.height=176;
   const ctx=texture.getContext('2d');
   const pixels=ctx.createImageData(texture.width,texture.height);
-  const layers=[5,11,23,47].map((columns,index)=>{
-    const rows=3+index*2;
+  const layers=[5,11,23,47,94,188].map((columns,index)=>{
+    const rows=3+index*index;
     return {columns,rows,values:Array.from({length:columns*(rows+1)},sample)};
   });
   function noise({columns,rows,values},x,y) {
@@ -25,19 +25,19 @@ function cloudTexture(sample) {
     return blend(blend(values[base+column],values[base+next],wx),
       blend(values[base+columns+column],values[base+columns+next],wx),wy);
   }
-  const weights=[.48,.28,.16,.08];
+  const weights=[.41,.255,.16,.095,.055,.025];
   for (let y=0;y<texture.height;y++) {
     const v=y/texture.height;
     const edge=Math.sin(Math.PI*v)**2.5;
     for (let x=0;x<texture.width;x++) {
       const u=x/texture.width;
-      const value=layers.reduce((sum,layer,i)=>sum+weights[i]*noise(layer,u,v),0);
+      const value=layers.reduce((sum,layer,i)=>sum+weights[i]*noise(layer,u,Math.min(.999,Math.max(0,v+.095*Math.sin(12.56637*u+v*2)+.04*Math.cos(31.41593*u)))),0);
       const body=Math.max(0,Math.min(1,(value-.36)*2.9))**1.35;
       const index=4*(y*texture.width+x);
-      pixels.data[index]=blend(82,227,body);
-      pixels.data[index+1]=blend(63,143,body);
-      pixels.data[index+2]=blend(88,139,body);
-      pixels.data[index+3]=edge*body*136;
+      pixels.data[index]=blend(255,48,body);
+      pixels.data[index+1]=blend(161,36,body);
+      pixels.data[index+2]=blend(122,65,body);
+      pixels.data[index+3]=edge*Math.min(1,body*1.9)*205;
     }
   }
   ctx.putImageData(pixels,0,0);
@@ -49,9 +49,11 @@ export function naturalField({ seed, effects, chapters },settings=defaultEffects
   let state = seed;
   const sample = () => ((state = (state * 1664525 + 1013904223) >>> 0) / 4294967296);
   const grains = Array.from({length:170}, () => [sample(),sample(),sample(),sample()]);
-  const cloud=cloudTexture(sample);
+  let cloudSeed=seed;
+  const cloud=cloudTexture(()=>((cloudSeed=(cloudSeed*1664525+1013904223)>>>0)/4294967296));
+  for(let i=0;i<740;i++)sample();
   const windGrains=[...grains,...Array.from({length:180},()=>[sample(),sample(),sample(),sample()])];
-  const cloudBands=[[.14,.22,1.24,.24,.011],[.32,.145,1.77,.65,.017]];
+  const cloudBands=[[-.08,.38,1.36,.24,.039],[.11,.29,1.62,.71,.023],[.31,.14,1.18,.36,.014]];
   const patterns=new WeakMap();
 
   function clouds(ctx,w,h,t,level,gain) {
@@ -249,4 +251,5 @@ export function naturalField({ seed, effects, chapters },settings=defaultEffects
   paint.ready=native.ready;
   return paint;
 }
+
 

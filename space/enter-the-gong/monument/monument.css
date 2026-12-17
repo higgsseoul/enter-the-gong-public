@@ -68,4 +68,11 @@
   [data-effects-preview] .foyer>.chapters{display:none}
 }
 
+/* Sand gate — warm rim light, blue shadows and a restrained horizon glow */
+.foyer img.landscape{filter:contrast(1.095) saturate(1.22) brightness(1.045)}
+.foyer::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+ background:linear-gradient(180deg,#07183970,#391b4029 32%,transparent 55%,#04172c2e 90%),
+ radial-gradient(ellipse 49% 20% at var(--gate-x,73%) 62%,#ff972c36,transparent),
+ radial-gradient(ellipse at center,transparent 55%,#09071942)}
+
 body{margin:0}*,*::before,*::after{box-sizing:border-box}button,select{font:inherit;color:inherit}
