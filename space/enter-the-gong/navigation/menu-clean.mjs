@@ -1,3 +1,4 @@
+import {pathFor,init,settings,remember,pageId} from '/routes.mjs';
 import {gatewayLight} from '../monument/gateway-light.mjs';
 import {naturalField} from '../monument/natural-field.mjs';
 import {weather} from '../monument/public-program.mjs';
@@ -21,10 +22,10 @@ const node=(tag,cls,text)=>{
 };
 const lang=()=>Object.hasOwn(words,document.documentElement.lang)?document.documentElement.lang:'ko';
 const copy=()=>words[lang()];
-const home=()=>'/space/enter-the-gong/resonance/?gate=1&depth=spiral&view=stones&lang='+lang();
+const home=()=>'/';
 function link(id,text,current){
  const a=node('a','',text);
- a.href='/site/enter-the-gong/'+id+'/?theme=theatre&lang='+lang()+'&space=0';
+ a.href=pathFor(id);
  if(current)a.setAttribute('aria-current',current);
  if(root)a.dataset.coreRoute='';
  return a;
@@ -70,13 +71,7 @@ if(root){
 }
 if(!root){
  const refresh=()=>{sections(document.querySelector('.foyer .info'));updateBrand()};
- if(window===window.parent){
-   const params=new URLSearchParams(location.search);
-   if([...params.keys()].every(k=>['lang','chapter'].includes(k))){
-     params.set('gate','1');
-     location.replace('/space/enter-the-gong/resonance/?'+params);
-   }
- }
+ if(window===window.parent)location.replace('/');
  refresh();
  for(const target of document.querySelectorAll('#lang,#language'))target.addEventListener('change',()=>queueMicrotask(refresh));
  window.addEventListener('popstate',()=>queueMicrotask(refresh));

@@ -1,3 +1,4 @@
+import {pathFor,init,settings,remember,pageId} from '/routes.mjs';
 import { launchJourney } from './journey.mjs';
 import { performance } from './public-program.mjs';
 
@@ -38,7 +39,7 @@ function setChapter(chapter, {replay=false}={}) {
   const changed = landscape.dataset.chapter !== chapter;
   landscape.dataset.chapter = chapter;
   entry.dataset.stop = chapter;
-  entry.href = `${foyer.pathname}space/?lang=${select.value}#${chapter}`;
+  entry.href = '/space';
   for (const link of chapters.querySelectorAll('a')) {
     if (link.dataset.chapter === chapter) link.setAttribute('aria-current','true');
     else link.removeAttribute('aria-current');
@@ -58,15 +59,15 @@ function setLanguage(language) {
   chapters.setAttribute('aria-label', scene);
   for (const item of words) {
     (item.querySelector('span') ?? item).textContent = labels[item.dataset.copy];
-    if (item.dataset.stop) item.href = `${foyer.pathname}space/?lang=${language}#${item.dataset.stop}`;
+    if(item.dataset.stop)item.href='/space';
     if (item.dataset.chapter) {
-      const params=new URLSearchParams({lang:language,chapter:item.dataset.chapter});
+      const params=new URLSearchParams({chapter:item.dataset.chapter});
       if(isEffectsPreview) params.set('effects-preview','1');
       item.href=`${foyer.pathname}?${params}`;
     }
-    if (item.dataset.page) item.href = `/site/enter-the-gong/${item.dataset.page}/?theme=theatre&lang=${language}&space=0`;
+    if(item.dataset.page)item.href=pathFor(item.dataset.page);
   }
-  document.querySelector('.wordmark').href = `${foyer.pathname}?lang=${language}`;
+  document.querySelector('.wordmark').href='/';
   const facts = document.querySelector('.performance-facts');
   facts.replaceChildren(...performanceData(language));
   labelMotion();
@@ -93,12 +94,12 @@ function performanceData(language) {
 select.addEventListener('change', () => {
   setLanguage(select.value);
   const url = new URL(location.href);
-  url.searchParams.set('lang', select.value);
+  remember(select.value);
   history.replaceState(null, '', url);
 });
 function readLanguage() {
   const url = new URL(location.href);
-  const requested = url.searchParams.get('lang');
+  const requested = settings().get('lang');
   setLanguage(Object.hasOwn(translations,requested) ? requested : 'ko');
   if (url.pathname === foyer.pathname) setChapter(url.searchParams.get('chapter'));
 }

@@ -1,3 +1,4 @@
+import {pathFor,init,settings,remember,pageId} from '/routes.mjs';
 import {touchField} from '../monument/touch-field.mjs';
 
 const $=s=>document.querySelector(s);
@@ -8,7 +9,7 @@ ja:['作品','公演','観覧','五つの空間','石門から、または直接
 'zh-Hans':['作品','演出','观演','五个空间','从石门出发或直接入场。在不同空间比较同一场景。','从石门出发','直接入场','空间列表','开启声音','关闭声音','暂停动态','继续动态','混沌','空白','连接','归一','上个空间','下个空间','请重试播放。','无法打开三维空间。'],
 ru:['Работа','Показ','Визит','Пять пространств','Начните у ворот или войдите сразу. Сравните одну сцену в разных пространствах.','От ворот','Войти','Все варианты','Вкл. звук','Выкл. звук','Пауза','Движение','Хаос','Пустота','Связь','Единство','Назад','Далее','Повторите воспроизведение.','3D недоступно.']};
 const keys=['chaos','void','connection','return'];
-const params=()=>new URLSearchParams(location.search);
+init();const params=settings;
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
 const buttons=[...document.querySelectorAll('#phases button')];
 
@@ -228,8 +229,7 @@ function bindGate(doc){
  doc.querySelector('.motion-toggle')?.remove();
  const logo=doc.querySelector('.wordmark');
  const fixHome=()=>{
-   const link=new URL('./',location.href);
-   link.search='?gate=1&lang='+doc.querySelector('#lang').value+previewDepth()+(editor?'&edit=1':'');
+   const link=new URL('/',location.origin);
    if(logo.href!==link.href)logo.href=link.href;
    logo.target='_top';
  };
@@ -252,8 +252,7 @@ const textBank={
 const parts=['sea','nine','stones','horizon','one'],chapters=[0,2,2,1,3],first=[0,3,1,4];
 const story=[0,0,0,0],ripple=[.5,.292,-60];
 let step=0,age=0,blend=0,source,settle=0,oldSettle=0,chosen=-1,fact=0;
-const previewDepth=()=>params().get('depth')==='spiral'?'&depth=spiral'+(params().has('gate')||params().get('view')==='stones'?'&view=stones':''):'';
-const url=i=>'?lang='+lang+(lensMode?previewDepth():'&chapter='+keys[i]+(step===2&&i===2?'&story=stones':''));
+const url=()=>'/space';
 const stageNode=$('#stage'),hint=document.createElement('button'),targets=document.createElement('div');
 hint.id='memory';hint.setAttribute('aria-live','polite');targets.id='lights';
 const prev=document.createElement('button'),next=document.createElement('button');
@@ -263,7 +262,7 @@ stageNode.append(targets,hint);
 const stones=['return-to-one','philosophy','artists','composition','archive','visit'];
 function detail(page){
  info.showModal();toneForPage(page==='visit'?2:page==='performance'?1:0);
- panel.contentWindow.location.replace('/site/enter-the-gong/'+page+'/?theme=theatre&lang='+lang+'&space=0');
+ panel.contentWindow.location.replace(pathFor(page));
 }
 function caption(){
  const l=textBank[lang];
@@ -300,10 +299,10 @@ function paint(){
 }
 function localize(){
  L=words[lang];document.documentElement.lang=lang;
- $('.brand').href='?gate=1&lang='+lang+previewDepth()+(editor?'&edit=1':'');
- $('#all').href='../worlds/?lang='+lang;$('#all').textContent='← '+L[7];
+ $('.brand').href='/';
+ $('#all').href='/';$('#all').textContent='← '+L[7];
  ['#work','#show','#visit'].forEach((s,i)=>{
-   const a=$(s),u=new URL(a.href);u.searchParams.set('lang',lang);a.href=u;a.textContent=L[i]
+   $(s).textContent=L[i]
  });
  buttons.forEach((b,i)=>b.textContent=L[12+i]);paint();labels();
 }
@@ -379,10 +378,10 @@ function drawTide(ctx,w,h){
 
 function gate(){
  const f=document.createElement('iframe');frame=f;f.style.opacity='0';
- f.title=L[5];f.src='../monument/?lang='+lang+'&chapter='+keys[j];
+ f.title=L[5];f.src='../monument/';
  f.onload=()=>{
    const doc=f.contentDocument;if(!doc)return;
-   bindGate(doc);f.style.opacity='1';const entryLink=doc.querySelector('.entry');
+   doc.querySelector('#lang').addEventListener('change',e=>remember(e.target.value));bindGate(doc);f.style.opacity='1';const entryLink=doc.querySelector('.entry');
    if(!entryLink){location.assign(f.contentWindow.location.href);return}
    doc.addEventListener('click',ev=>{
      const a=ev.target.closest('a');if(!a)return;
@@ -402,11 +401,11 @@ function read(){
  const p=params(),next=['1','2','3','4','5'].indexOf(p.get('world'));
  lang=Object.hasOwn(words,p.get('lang'))?p.get('lang'):'ko';L=words[lang];
  document.documentElement.lang=$('#language').value=lang;
- $('.brand').href='?gate=1&lang='+lang+previewDepth()+(editor?'&edit=1':'');
+ $('.brand').href='/';
  ['return-to-one','performance','visit'].forEach((r,i)=>{
- const a=$(['#work','#show','#visit'][i]);a.textContent=L[i];a.href='/site/enter-the-gong/'+r+'/?theme=theatre&lang='+lang+'&space=0'});
+ const a=$(['#work','#show','#visit'][i]);a.textContent=L[i];a.href=pathFor(r)});
 
- $('#all').href='../worlds/?lang='+lang;$('#all').textContent='← '+L[7];
+ $('#all').href='/';$('#all').textContent='← '+L[7];
  if(frame){const old=frame;frame=null;old.style.pointerEvents='none';old.style.transition=motion.matches?'none':'opacity 3s ease-in-out .8s';old.style.opacity=0;setTimeout(()=>old.remove(),motion.matches?0:4050)}
  id=0;j=Math.max(0,keys.indexOf(p.get('chapter')));
 if(p.get('gate')==='1'){gate();voice?.mix?.();return}
@@ -448,12 +447,12 @@ function draw(now){
 addEventListener('resize',()=>dirty=true);
 
 buttons.forEach((b,i)=>b.onclick=()=>move(0,i));
-$('#language').onchange=e=>{lang=e.target.value;history.replaceState(null,'',url(j));localize();sync()};
+$('#language').onchange=e=>{lang=e.target.value;remember(lang);localize();sync()};
 addEventListener('popstate',read);
 addEventListener('keydown',e=>{
  if(info.open||frame||id<0||e.target.tagName==="INPUT"||e.target.tagName==='SELECT'||e.altKey||e.ctrlKey||e.metaKey)return;
 
- if(e.key==='Escape'){history.pushState(null,'','?gate=1&lang='+lang+previewDepth()+(editor?'&edit=1':''));read();return}
+ if(e.key==='Escape'){history.pushState(null,'','/');read();return}
  if(!lensMode&&e.key.startsWith('Arrow')){
    e.preventDefault();move(0,(j+(['ArrowLeft','ArrowUp'].includes(e.key)?3:1))%4);buttons[j].focus();
  }
@@ -511,21 +510,6 @@ async function updateMix(){
    if(swap&&wanted&&(playing||voice))play();
  }catch{if(editor&&revision<0)$('#surface output').textContent='서버 연결 대기 중'}
 }
-async function publishMix(button,status){
- if(revision<0){status.textContent='다시 불러와 주세요';return}
- const settings=JSON.stringify({score,surface,gong,formation});
- modified=true;button.disabled=true;status.textContent='저장 중';
- try{
-   const r=await fetch(endpoint,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({revision,settings:JSON.parse(settings)})});
-   if(r.status===409){status.textContent='다른 기기에서 변경됨 · 새로고침 후 다시 편집하세요';return}
-   if(!r.ok)throw Error();
-   revision=(await r.json()).revision;
-   document.body.dataset.revision=String(revision);
-   modified=settings!==JSON.stringify({score,surface,gong,formation});
-   status.textContent=modified?'추가 변경 저장 전':'전체 기기 저장 완료 · '+revision;
- }catch{status.textContent='저장 실패 · 권한과 연결을 확인하세요'}
- finally{button.disabled=false}
-}
 function installPortal(doc){
  const gate=doc.querySelector('.foyer'),entry=doc.querySelector('.entry');
  for(const id of ['gong-toggle','gong-hit'])doc.getElementById(id)?.remove();
@@ -539,7 +523,7 @@ function installPortal(doc){
  gate.addEventListener('click',hit);
 }
 
-import {createLens} from './lens.mjs';
+import {createLens} from './lens-clean.mjs';
 const lensMode=true;
 let mounted=false;
 function mountLens(){
@@ -617,49 +601,6 @@ addEventListener('keydown',e=>{
 const defaults=[.84,1,.78,.85];
 let surface=defaults.slice();
 const ranges=[[0,1],[.15,1.75],[.05,1.7],[0,2]];
-if(editor){
- const box=document.createElement('details');
- box.id='surface';
- box.innerHTML='<summary>공간 편집</summary><select aria-label="질감"><option>성운</option><option>비단결</option><option>금속 가루</option><option>직접 조절</option></select>';
- const presets=[defaults,[.26,.8,.56,.64],[.04,1.38,1.14,1.16]];
- const select=box.querySelector('select');
- select.before(picker);
- const sliders=ranges.map(([a,b],i)=>{
-   const label=document.createElement('label'),input=document.createElement('input');
-   label.append(['기체감','밝기','흐름','음향 반응'][i],input);
-   Object.assign(input,{type:'range',min:a,max:b,step:.01,value:surface[i]});
-   input.oninput=()=>{surface[i]=+input.value;select.selectedIndex=3;dirty=true;changed()};
-   box.append(label);return input;
- });
- const timing=document.createElement('label'),seconds=document.createElement('span'),speed=document.createElement('input');
- Object.assign(speed,{type:'range',min:5,max:30,step:1,id:'formation'});
- const showTiming=()=>{speed.value=formation;seconds.textContent='태극 완성까지 '+formation+'초'};
- speed.oninput=()=>{formation=speed.valueAsNumber;showTiming();changed()};
- timing.append(seconds,speed);box.append(timing);
- function refresh(){
-   showTiming();
-   sliders.forEach((s,i)=>s.value=surface[i]);dirty=true;
-   const index=presets.findIndex(p=>p.every((v,i)=>v===surface[i]));
-   select.selectedIndex=index<0?3:index;
- }
- select.onchange=()=>{if(select.selectedIndex<3)surface=presets[select.selectedIndex].slice();refresh();changed()};
- const gongInputs=Object.entries(limits).map(([key,[min,max,step]])=>{
-   const label=document.createElement('label'),input=document.createElement('input'),value=document.createElement('span');
-   const name={pitch:'높낮이',weight:'무게감',space:'공간감',tail:'여운'}[key];
-   const render=()=>{input.value=gong[key];value.textContent=name+' '+gong[key]+(key==='tail'?'초':key==='pitch'?' 반음':'')};
-   Object.assign(input,{type:'range',min,max,step});input.dataset.gong=key;
-   input.oninput=()=>{gong[key]=input.valueAsNumber;render();gongMix?.adjust(gong);changed()};
-   label.append(value,input);box.append(label);render();return render;
- });
- refreshEditor=()=>{refresh();gongInputs.forEach(render=>render())};
- const preview=document.createElement('button');
- preview.textContent='공 소리 듣기';preview.onclick=()=>strike(.5,true);box.append(preview);
- const save=document.createElement('button'),reset=document.createElement('button'),status=document.createElement('output');
- save.textContent='전체 기기에 저장';reset.textContent='입자 초기값';
- save.onclick=()=>publishMix(save,status);
- reset.onclick=()=>{surface=defaults.slice();refresh();changed()};
- box.append(save,reset,status);document.body.append(box);refresh();
-}
 // Keep a single audio graph while the original 2D pages are open.
 const links=['#work','#show','#visit'].map($);
 const info=document.createElement('dialog');

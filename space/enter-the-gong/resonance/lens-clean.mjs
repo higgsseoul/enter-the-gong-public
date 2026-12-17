@@ -1,5 +1,6 @@
+import {pathFor,init,settings,remember,pageId} from '/routes.mjs';
 import {waterChoices} from './water-options.mjs';
-import {depthStudy} from './depth.mjs';
+import {depthStudy} from './depth-clean.mjs';
 import {orbitStones,drawBasalt,studyControls,animateSeal} from './celestial.mjs';
 const names={
  ko:['귀일','空','몸','울림','흔적','만남'],en:['RETURN TO ONE','VOID','BODY','RESONANCE','TRACES','ENCOUNTER'],
@@ -203,7 +204,7 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
  const silk=[veil(3),veil(11),veil(7)],rock=basalt(),dust=corona();
  const fingers=new Map(),dist=()=>{const [a,b]=[...fingers.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
  let w,h,sky,back,H,boxes=[],turn=3,target=3,zoom=0,goal=0,reading=0,page='',routes,last=0,lang,gesture,dirty=true,amp=0;
- if(new URLSearchParams(location.search).get('view')==='stones')zoom=goal=1;
+ if(settings().get('view')==='stones')zoom=goal=1;
  const explored=new Set();
  const petals=Array(6).fill(0);
  const counter=document.createElement('output');
@@ -211,8 +212,8 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
  let union=0;
  const volume=depthStudy(stage,canvas,language,motion,()=>{dirty=true},seal,halo,formation);
  const study=volume||studyControls(stage,language,()=>{dirty=true});
- const tour=volume&&zoom===1&&new URLSearchParams(location.search).get('depth')==='spiral';
- const preview=!tour&&(!!study||new URLSearchParams(location.search).get('mandala')==='preview');
+ const tour=volume&&zoom===1&&settings().get('depth')==='spiral';
+ const preview=!tour&&(!!study||settings().get('mandala')==='preview');
  const backToStones=document.createElement('button');
  let completed=false,settled=0;
  if(tour){
@@ -235,17 +236,16 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
    target=Math.round(turn)+(i-wrap(turn)+9)%6-3;goal=1;dirty=true;
  }
  function visit(id){
-   if(!routes?.[id]){location.assign('/site/enter-the-gong/'+id+'/?theme=theatre&space=0&lang='+language());return}
+   if(!routes?.[id]){location.assign(pathFor(id));return}
    if(!page){
      history.replaceState({turn:target,goal},'',location.href);
      history.pushState({water:true},'',location.href);
    }
-   const u=new URL(location.href);u.searchParams.set('page',id);
-   history.replaceState(history.state,'',u);display(id);
+   history.replaceState(history.state,'',pathFor(id));display(id);
  }
  function close(){
    if(history.state?.water)history.back();
-   else{const u=new URL(location.href);u.searchParams.delete('page');history.replaceState(null,'',u);display('')}
+   else{history.replaceState(null,'','/space');display('')}
  }
  function display(id){
    const item=routes?.[id],l=language();
@@ -280,11 +280,11 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
  function restore(){
    if(blocked())return;
    if(history.state?.turn!=null){turn=target=history.state.turn;zoom=goal=history.state.goal}
-   display(new URLSearchParams(location.search).get('page'));
+   display(settings().get('page'));
  }
  fetch('/projects.json').then(r=>r.json()).then(data=>{
    routes=Object.fromEntries(data['enter-the-gong'].routes.map(r=>[r.id,r]));
-   if(new URLSearchParams(location.search).has('page'))restore();
+   if(settings().has('page'))restore();
  }).catch(()=>{routes=null});
  links.forEach((el,i)=>el.onclick=e=>{
    if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;

@@ -1,3 +1,4 @@
+import {pathFor,init,settings,remember,pageId} from '/routes.mjs';
 const vertex=`#version 300 es
 precision highp float;
 in vec3 pos;
@@ -149,8 +150,8 @@ const scenes={
  ru:['Хаос','Пустота','Связь','Единство','Авто']
 };
 export function depthStudy(stage,canvas,language,motion,refresh,seal,halo,formation=()=>10){
- const param=new URLSearchParams(location.search).get('depth');
- const spiral=param==='spiral',tae=param==='taegeuk'||spiral,finale=tae&&new URLSearchParams(location.search).get('final')==='1';
+ const param=settings().get('depth');
+ const spiral=param==='spiral',tae=param==='taegeuk'||spiral,finale=tae&&settings().get('final')==='1';
  const fusion=param==='union'||tae,start=finale?4:fusion?1:Number(param);
  if(![1,2,3,4].includes(start))return null;
  const panel=document.createElement('nav'),title=document.createElement('output');
