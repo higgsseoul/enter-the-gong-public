@@ -1,7 +1,7 @@
-import {pathFor,init,settings,remember,pageId} from '/routes.mjs?v=20261217101801304';
-import {waterChoices} from './water-options.mjs?v=20261217101801304';
-import {depthStudy} from './depth-clean.mjs?v=20261217101801304';
-import {orbitStones,drawBasalt,studyControls,animateSeal} from './celestial.mjs?v=20261217101801304';
+import {pathFor,init,settings,remember,pageId} from '/routes.mjs?v=20261217111351232';
+import {waterChoices} from './water-options.mjs?v=20261217111351232';
+import {depthStudy} from './depth-clean.mjs?v=20261217111351232';
+import {orbitStones,drawBasalt,studyControls,animateSeal} from './celestial.mjs?v=20261217111351232';
 const names={
  ko:['귀일','空','몸','울림','흔적','만남'],en:['RETURN TO ONE','VOID','BODY','RESONANCE','TRACES','ENCOUNTER'],
  ja:['帰一','空','身体','響き','痕跡','出会い'],'zh-Hans':['归一','空','身体','回响','痕迹','相遇'],
@@ -280,7 +280,7 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
    if(history.state?.turn!=null){turn=target=history.state.turn;zoom=goal=history.state.goal}
    display(settings().get('page'));
  }
- fetch('/projects.json?v=20261217101801304').then(r=>r.json()).then(data=>{
+ fetch('/projects.json?v=20261217111351232').then(r=>r.json()).then(data=>{
    routes=Object.fromEntries(data['enter-the-gong'].routes.map(r=>[r.id,r]));
    if(settings().has('page'))restore();
  }).catch(()=>{routes=null});

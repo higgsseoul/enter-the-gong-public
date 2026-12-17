@@ -1,4 +1,5 @@
-import {pathFor,init,settings,remember,pageId} from '/routes.mjs?v=20261217101801304';
+import {pathFor,init,settings,remember,pageId} from '/routes.mjs?v=20261217111351232';
+import {valid as validTune} from './tuning-contract.mjs?v=20261217111351232';
 const vertex=`#version 300 es
 precision highp float;
 in vec3 pos;
@@ -189,6 +190,21 @@ export function depthStudy(stage,canvas,language,motion,refresh,seal,halo,format
  const cfg={form:formation(),hold:17,fall:6,density:100,grain:100,flow:100,light:100};
  let tuning=false,particleTime=0;
 
+ if(spiral&&!tuning&&location.hostname==='enterthegong.art'){
+   let revision=-1;
+   const syncTune=async()=>{
+     if(document.hidden||!canvas.isConnected)return;
+     try{
+       const r=await fetch('/tuning.json?slot='+Math.floor(Date.now()/30000),{cache:'no-store'});
+       if(!r.ok)return;
+       const data=await r.json();
+       if(!Number.isSafeInteger(data.revision)||data.revision<=revision||!validTune(data.settings))return;
+       revision=data.revision;Object.assign(cfg,data.settings);
+       tuning=revision>0;canvas.dataset.tuning=revision;refresh();
+     }catch{}
+   };
+   syncTune();setInterval(syncTune,30000);document.addEventListener('visibilitychange',syncTune);
+ }
  const cycle=document.createElement('button');
  function setPhase(id){
    mode=id;elapsed=0;automatic=false;update();refresh();
