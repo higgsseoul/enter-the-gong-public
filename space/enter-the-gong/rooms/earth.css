@@ -1,0 +1,11 @@
+.foyer .earth{display:flex;align-items:center;gap:14px;flex-wrap:wrap;width:min(100%,31rem);border-block:1px solid #efc99c52;margin:0 0 4px;color:#ffdfb7}
+.earth button,.earth select{cursor:pointer;background:transparent;color:inherit;font:500 14px 'Gong UI',sans-serif;min-height:46px;border:none;padding:0}
+.earth button{white-space:pre}
+.earth button[aria-pressed=true]{color:#fff6e2}
+.earth time{font:400 12px 'Gong UI',sans-serif;font-variant-numeric:tabular-nums}
+.earth select{margin-left:auto;font-size:12px}
+.earth option{background:#191413}
+.earth span:empty{display:none}
+.earth span{font-size:12px}
+@media(max-width:660px){.foyer .earth{gap:8px}.earth button,.earth select{min-height:44px;font-size:12px}}
+.earth #earth-play{min-width:44px;text-align:center}.earth #soundtrack{order:-1;margin:0;max-width:44%;font-size:14px}.earth #earth-play{order:-2}.earth select[hidden]{display:none}@media(max-width:660px){.foyer .earth{gap:4px}.earth #soundtrack{max-width:40%;font-size:12px}}

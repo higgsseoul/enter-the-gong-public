@@ -1,0 +1,18 @@
+body[data-gong-monument] {
+  --gong-bg:#120f0c;
+  --gong-ink:#f7e9d4;
+  --gong-dim:#d2bfa8;
+  --gong-gold:#e4b17d;
+  --gong-line:#c2a17a55;
+}
+
+[data-gong-monument] #viewport {
+  background:radial-gradient(ellipse at 57% 46%,#3c2919,#19130e 66%,#100d0b);
+}
+
+[data-gong-monument] #viewport::after {
+  background:linear-gradient(0deg,#100c08b8,transparent 14%,transparent 92%,#100c0861);
+}
+
+[data-gong-monument] .gong-settings-list { background:#1f1712; }
+[data-gong-monument] .gong-settings-list select { background:#2a2119; }
