@@ -17,7 +17,7 @@ export function connectSpatial({ prepare, setLanguage, move, engine, reportSound
   attach({
     async enter({ scene, language, context, signal, animate, errorText }) {
       if (context) {
-        const { AudioContext } = await import('/enter-the-gong-public/core/spatial/vendor/three.module.js');
+        const { AudioContext } = await import('/core/spatial/vendor/three.module.js');
         AudioContext.setContext(context);
       }
       if (signal.aborted) return false;

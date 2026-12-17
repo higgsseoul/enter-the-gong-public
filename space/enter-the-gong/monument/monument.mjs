@@ -64,7 +64,7 @@ function setLanguage(language) {
       if(isEffectsPreview) params.set('effects-preview','1');
       item.href=`${foyer.pathname}?${params}`;
     }
-    if (item.dataset.page) item.href = `/enter-the-gong-public/site/enter-the-gong/${item.dataset.page}/?theme=theatre&lang=${language}&space=0`;
+    if (item.dataset.page) item.href = `/site/enter-the-gong/${item.dataset.page}/?theme=theatre&lang=${language}&space=0`;
   }
   document.querySelector('.wordmark').href = `${foyer.pathname}?lang=${language}`;
   const facts = document.querySelector('.performance-facts');

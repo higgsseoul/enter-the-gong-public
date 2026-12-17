@@ -21,10 +21,10 @@ const node=(tag,cls,text)=>{
 };
 const lang=()=>Object.hasOwn(words,document.documentElement.lang)?document.documentElement.lang:'ko';
 const copy=()=>words[lang()];
-const home=()=>'/enter-the-gong-public/space/enter-the-gong/resonance/?gate=1&depth=spiral&view=stones&lang='+lang();
+const home=()=>'/space/enter-the-gong/resonance/?gate=1&depth=spiral&view=stones&lang='+lang();
 function link(id,text,current){
  const a=node('a','',text);
- a.href='/enter-the-gong-public/site/enter-the-gong/'+id+'/?theme=theatre&lang='+lang()+'&space=0';
+ a.href='/site/enter-the-gong/'+id+'/?theme=theatre&lang='+lang()+'&space=0';
  if(current)a.setAttribute('aria-current',current);
  if(root)a.dataset.coreRoute='';
  return a;
@@ -74,7 +74,7 @@ if(!root){
    const params=new URLSearchParams(location.search);
    if([...params.keys()].every(k=>['lang','chapter'].includes(k))){
      params.set('gate','1');
-     location.replace('/enter-the-gong-public/space/enter-the-gong/resonance/?'+params);
+     location.replace('/space/enter-the-gong/resonance/?'+params);
    }
  }
  refresh();
@@ -82,11 +82,11 @@ if(!root){
  window.addEventListener('popstate',()=>queueMicrotask(refresh));
 }else if(window===window.parent){
  import('../resonance/pages.mjs');
- const project=(await fetch('/enter-the-gong-public/projects.json').then(r=>r.json()))['enter-the-gong'];
+ const project=(await fetch('/projects.json').then(r=>r.json()))['enter-the-gong'];
  const routes=Object.fromEntries(project.routes.map(r=>[r.id,r]));
  const legacy=[...document.querySelectorAll('link[rel=stylesheet]')].filter(l=>!l.href.endsWith('/navigation/menu.css'));
  const panorama=node('div','sand-sky');
- const image=node('img','landscape');image.alt='';image.src='/enter-the-gong-public/space/enter-the-gong/monument/basalt-gate-sunset.webp';
+ const image=node('img','landscape');image.alt='';image.src='/space/enter-the-gong/monument/basalt-gate-sunset.webp';
  const canvas=node('canvas','dust');canvas.setAttribute('aria-hidden','true');
  const pause=node('button','motion-toggle');
  panorama.append(image,canvas,pause);panorama.hidden=true;
@@ -107,7 +107,7 @@ if(!root){
    if(!light){
      light=gatewayLight(panorama,naturalField(weather,settings),settings);
      pause.remove();
-     fetch('/enter-the-gong-public/space/enter-the-gong/monument/effects-settings.json').then(r=>r.json()).then(record=>{
+     fetch('/space/enter-the-gong/monument/effects-settings.json').then(r=>r.json()).then(record=>{
        if(validEffects(record.settings)){Object.assign(settings,record.settings);light.refresh()}
      }).catch(()=>{});
    }

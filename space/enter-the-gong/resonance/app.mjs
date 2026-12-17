@@ -70,7 +70,7 @@ const pulses={ko:'몸의 박동',en:'Body Pulse',ja:'身体の鼓動','zh-Hans':
 let decoded;
 async function heartbeat(ctx,token){
  const resume=ctx.resume();
- if(!decoded)decoded=fetch('/enter-the-gong-public/space/enter-the-gong/listening/clean/05.mp3').then(r=>{
+ if(!decoded)decoded=fetch('/space/enter-the-gong/listening/clean/05.mp3').then(r=>{
    if(!r.ok)throw Error('pulse');return r.arrayBuffer()
  }).then(data=>ctx.decodeAudioData(data)).then(buffer=>{
    // Blend the last 1.8 seconds into the opening on every pass.
@@ -172,7 +172,7 @@ async function play(){
    if(token!==serial)return;
    voice.gain.gain.setTargetAtTime(.94,listener.currentTime,.54);playing=true;sync();return;
  }
- const player=new Audio('/enter-the-gong-public/space/enter-the-gong/resonance/scores/'+score+'.mp3');player.loop=true;
+ const player=new Audio('/space/enter-the-gong/resonance/scores/'+score+'.mp3');player.loop=true;
  const source=listener.createMediaElementSource(player),gain=listener.createGain();
  gain.gain.value=0;source.connect(gain).connect(meter);voice={player,source,gain};
  const resume=listener.resume();await Promise.all([player.play(),resume]);
@@ -263,7 +263,7 @@ stageNode.append(targets,hint);
 const stones=['return-to-one','philosophy','artists','composition','archive','visit'];
 function detail(page){
  info.showModal();toneForPage(page==='visit'?2:page==='performance'?1:0);
- panel.contentWindow.location.replace('/enter-the-gong-public/site/enter-the-gong/'+page+'/?theme=theatre&lang='+lang+'&space=0');
+ panel.contentWindow.location.replace('/site/enter-the-gong/'+page+'/?theme=theatre&lang='+lang+'&space=0');
 }
 function caption(){
  const l=textBank[lang];
@@ -404,7 +404,7 @@ function read(){
  document.documentElement.lang=$('#language').value=lang;
  $('.brand').href='?gate=1&lang='+lang+previewDepth()+(editor?'&edit=1':'');
  ['return-to-one','performance','visit'].forEach((r,i)=>{
- const a=$(['#work','#show','#visit'][i]);a.textContent=L[i];a.href='/enter-the-gong-public/site/enter-the-gong/'+r+'/?theme=theatre&lang='+lang+'&space=0'});
+ const a=$(['#work','#show','#visit'][i]);a.textContent=L[i];a.href='/site/enter-the-gong/'+r+'/?theme=theatre&lang='+lang+'&space=0'});
 
  $('#all').href='../worlds/?lang='+lang;$('#all').textContent='← '+L[7];
  if(frame){const old=frame;frame=null;old.style.pointerEvents='none';old.style.transition=motion.matches?'none':'opacity 3s ease-in-out .8s';old.style.opacity=0;setTimeout(()=>old.remove(),motion.matches?0:4050)}

@@ -1,11 +1,11 @@
 @font-face {
   font-family: Gong Latin;
-  src: url('/enter-the-gong-public/core/spatial/type/cormorantgaramond.woff2') format('woff2');
+  src: url('/core/spatial/type/cormorantgaramond.woff2') format('woff2');
   font-display: swap;
 }
 @font-face {
   font-family: Gong Hangul;
-  src: url('/enter-the-gong-public/core/spatial/type/gowunbatang.woff2') format('woff2');
+  src: url('/core/spatial/type/gowunbatang.woff2') format('woff2');
   font-display: swap;
 }
 

@@ -1,6 +1,6 @@
-@font-face{font-family:UI;src:url(/enter-the-gong-public/core/spatial/fonts/pretendard-variable.woff2);font-weight:100 900}
-@font-face{font-family:ser;src:url(/enter-the-gong-public/core/spatial/type/gowunbatang.woff2)}
-@font-face{font-family:roman;src:url(/enter-the-gong-public/core/spatial/type/cormorantgaramond.woff2)}
+@font-face{font-family:UI;src:url(/core/spatial/fonts/pretendard-variable.woff2);font-weight:100 900}
+@font-face{font-family:ser;src:url(/core/spatial/type/gowunbatang.woff2)}
+@font-face{font-family:roman;src:url(/core/spatial/type/cormorantgaramond.woff2)}
 *{box-sizing:border-box}body{margin:0;--gap:5vw;--gold:#efbc87;background:#0b0b0e;color:#f6eee1;font:15px UI,sans-serif;color-scheme:dark}
 [hidden]{display:none!important}
 header,header nav,#tools,#choose,#phases,.pair{display:flex;align-items:center}
@@ -107,7 +107,7 @@ body,body header,body header *,#stage,#stage *{-webkit-user-select:none;user-sel
 #seaLens:focus-visible{outline:1px solid #deb481;outline-offset:-4px}
 .ring-mode #stage:before,.ring-mode #stage:after{display:none}
 
-@font-face{font-family:Tide;src:url(/enter-the-gong-public/core/spatial/type/gowunbatang.woff2)}
+@font-face{font-family:Tide;src:url(/core/spatial/type/gowunbatang.woff2)}
 #stoneIndex[hidden],#waterText[hidden]{display:none!important}
 #waterText{position:absolute;z-index:2;inset:46% 0 0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:none;text-align:center;outline:none;color:#ffebd4;font:16px/1.9 Tide,serif;text-shadow:0 1px 8px #000;padding:9svh max(9vw,calc(50% - 260px)) 85px;word-break:keep-all;overflow-wrap:anywhere;background:linear-gradient(transparent,#06040891 24%,#06040852);mask-image:linear-gradient(transparent,black 13%);animation:surfaceIn 1.4s ease both}
 #waterText h1{font:normal clamp(22px,3.7svh,38px)/1.45 Tide,serif;letter-spacing:.28em;margin:0;text-indent:.28em}

@@ -235,7 +235,7 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
    target=Math.round(turn)+(i-wrap(turn)+9)%6-3;goal=1;dirty=true;
  }
  function visit(id){
-   if(!routes?.[id]){location.assign('/enter-the-gong-public/site/enter-the-gong/'+id+'/?theme=theatre&space=0&lang='+language());return}
+   if(!routes?.[id]){location.assign('/site/enter-the-gong/'+id+'/?theme=theatre&space=0&lang='+language());return}
    if(!page){
      history.replaceState({turn:target,goal},'',location.href);
      history.pushState({water:true},'',location.href);
@@ -282,7 +282,7 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
    if(history.state?.turn!=null){turn=target=history.state.turn;zoom=goal=history.state.goal}
    display(new URLSearchParams(location.search).get('page'));
  }
- fetch('/enter-the-gong-public/projects.json').then(r=>r.json()).then(data=>{
+ fetch('/projects.json').then(r=>r.json()).then(data=>{
    routes=Object.fromEntries(data['enter-the-gong'].routes.map(r=>[r.id,r]));
    if(new URLSearchParams(location.search).has('page'))restore();
  }).catch(()=>{routes=null});

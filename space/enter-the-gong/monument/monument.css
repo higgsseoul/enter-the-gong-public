@@ -1,6 +1,6 @@
-@font-face{font-family:Gong Serif;src:url('/enter-the-gong-public/core/spatial/type/gowunbatang.woff2') format('woff2');font-display:swap}
-@font-face{font-family:Gong Latin;src:url('/enter-the-gong-public/core/spatial/type/cormorantgaramond.woff2') format('woff2');font-display:swap}
-@font-face{font-family:Gong UI;src:url('/enter-the-gong-public/core/spatial/fonts/pretendard-variable.woff2') format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:Gong Serif;src:url('/core/spatial/type/gowunbatang.woff2') format('woff2');font-display:swap}
+@font-face{font-family:Gong Latin;src:url('/core/spatial/type/cormorantgaramond.woff2') format('woff2');font-display:swap}
+@font-face{font-family:Gong UI;src:url('/core/spatial/fonts/pretendard-variable.woff2') format('woff2');font-weight:100 900;font-display:swap}
 :root{background:#171210;color:#f6e8d1;color-scheme:dark}
 .foyer a{color:inherit;text-decoration:none}
 .foyer :focus-visible{outline:2px solid #f2c18b;outline-offset:5px}
