@@ -78,7 +78,7 @@ body.sand-page{margin:0;background:#140f10;color:#fff1de;color-scheme:dark;font:
 @media(max-width:850px){.sand-page main{margin-top:clamp(90px,25svh,310px)}}
 body .foyer,body .foyer *,body #site,body #site *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .sand-toggle{display:none}
-@media(max-width:850px){
+@media all{
  body :is(.top,.site-header) .sand-toggle{
    display:grid;order:2;place-content:center;gap:5px;flex:0 0 44px;
    width:44px;height:44px;padding:0;margin:0 -10px 0 0;border:0;
@@ -93,3 +93,5 @@ body .foyer,body .foyer *,body #site,body #site *{-webkit-user-select:none;user-
  body .foyer .top .wordmark{margin-right:auto}
  body .foyer .top #lang{min-height:44px}
 }
+
+@media(min-width:851px){body .foyer .top .sand-sections{order:0;margin-right:24px}body .foyer .top:has(.sand-toggle){column-gap:20px}}

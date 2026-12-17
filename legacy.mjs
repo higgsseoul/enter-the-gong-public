@@ -1,0 +1,1 @@
+import {destination} from '/routes.mjs?v=fold2';location.replace(destination());

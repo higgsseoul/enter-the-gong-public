@@ -378,7 +378,7 @@ function drawTide(ctx,w,h){
 
 function gate(){
  const f=document.createElement('iframe');frame=f;f.style.opacity='0';
- f.title=L[5];f.src='../monument/';
+ f.title=L[5];f.src='../monument/index.html?v=fold2';
  f.onload=()=>{
    const doc=f.contentDocument;if(!doc)return;
    doc.querySelector('#lang').addEventListener('change',e=>remember(e.target.value));bindGate(doc);f.style.opacity='1';const entryLink=doc.querySelector('.entry');
@@ -523,7 +523,7 @@ function installPortal(doc){
  gate.addEventListener('click',hit);
 }
 
-import {createLens} from './lens-clean.mjs';
+import {createLens} from './lens-clean.mjs?v=fold2';
 const lensMode=true;
 let mounted=false;
 function mountLens(){

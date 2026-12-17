@@ -14,12 +14,15 @@ export function remember(value){
  current=value;
  try{localStorage.setItem('gong-language',value)}catch{}
 }
-export function init(){
+export function destination(){
  const legacy=new URLSearchParams(location.search);
  remember(legacy.get('lang'));
  const oldPage=slug().match(/^site\/enter-the-gong\/([a-z-]+)$/)?.[1];
  const id=identify()??oldPage??legacy.get('page')??(legacy.get('gate')==='1'?'home':'space');
- const path=pathFor(id);
+ return pathFor(id);
+}
+export function init(){
+ const path=destination();
  if(location.pathname+location.search+location.hash!==path)history.replaceState(history.state,'',path);
 }
 export function settings(){

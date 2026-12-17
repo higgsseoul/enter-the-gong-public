@@ -192,7 +192,7 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
  const menu=document.createElement('button'),group=document.createElement('span');
  menu.id='foldSpace';group.id='spaceLinks';menu.setAttribute('aria-controls',group.id);
  const collapse=()=>menu.setAttribute('aria-expanded','false');
- collapse();
+ collapse();group.addEventListener('click',collapse);
  links[0].before(menu,group);group.append(...links);
  menu.onclick=()=>menu.getAttribute('aria-expanded')==='true'?collapse():menu.setAttribute('aria-expanded','true');
  document.addEventListener('pointerdown',e=>{if(!menu.contains(e.target)&&!group.contains(e.target))collapse()});
