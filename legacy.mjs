@@ -1,1 +1,1 @@
-import {destination} from '/routes.mjs?v=20261217112231185';location.replace(destination());
+import {destination} from '/routes.mjs?v=20261217151002383';location.replace(destination());

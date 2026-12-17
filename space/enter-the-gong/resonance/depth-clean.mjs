@@ -1,5 +1,5 @@
-import {pathFor,init,settings,remember,pageId} from '/routes.mjs?v=20261217112231185';
-import {valid as validTune} from './tuning-contract.mjs?v=20261217112231185';
+import {pathFor,init,settings,remember,pageId} from '/routes.mjs?v=20261217151002383';
+import {valid as validTune} from './tuning-contract.mjs?v=20261217151002383';
 const vertex=`#version 300 es
 precision highp float;
 in vec3 pos;
@@ -161,8 +161,10 @@ export function depthStudy(stage,canvas,language,motion,refresh,seal,halo,format
  panel.id='study';panel.append(title);stage.append(panel);
  if(fusion)panel.className='fusion';
  const buffer=document.createElement('canvas');
- const gl=buffer.getContext('webgl2',{alpha:true,antialias:false,premultipliedAlpha:true,preserveDrawingBuffer:true});
- if(!gl){title.textContent='WebGL 2';return null}
+ let gl;
+ try{
+ gl=buffer.getContext('webgl2',{alpha:true,antialias:false,premultipliedAlpha:true,preserveDrawingBuffer:true});
+ if(!gl)throw Error('WebGL 2');
  const program=gl.createProgram();
  for(const [type,src] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]]){
    const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);
@@ -171,12 +173,14 @@ export function depthStudy(stage,canvas,language,motion,refresh,seal,halo,format
  }
  gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
  gl.useProgram(program);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
- const loc=key=>gl.getUniformLocation(program,key);
+ }catch{gl=null}
+ if(!gl&&!fusion){panel.remove();return null}
+ const loc=key=>gl?.getUniformLocation(gl.getParameter(gl.CURRENT_PROGRAM),key);
  const camera=loc('camera'),pulse=loc('pulse'),size=loc('size');
  const density=loc('density');
- const attrib=gl.getAttribLocation(program,'pos');
- const second=gl.getAttribLocation(program,'lotus'),journey=loc('journey');
- gl.enableVertexAttribArray(attrib);
+ const attrib=gl?.getAttribLocation(gl.getParameter(gl.CURRENT_PROGRAM),'pos');
+ const second=gl?.getAttribLocation(gl.getParameter(gl.CURRENT_PROGRAM),'lotus'),journey=loc('journey');
+ gl?.enableVertexAttribArray(attrib);
  const fields=new Map();
  let mode=start,lang,ready=0,yaw=0,pitch=0,eye=3.4,last=0,hold=0;
  const touches=new Map();
@@ -242,6 +246,10 @@ export function depthStudy(stage,canvas,language,motion,refresh,seal,halo,format
    gl.bindBuffer(gl.ARRAY_BUFFER,v);gl.vertexAttribPointer(attrib,3,gl.FLOAT,false,0,0);
    ready=id;canvas.dataset.depth=id;refresh();
  }
+ function useCanvas(){
+   gl=null;ready=5;canvas.dataset.depth=param;canvas.dataset.renderer='canvas';refresh();
+ }
+ if(fusion)buffer.addEventListener('webglcontextlost',useCanvas);
  const buttons=[1,2,3,4].map(id=>{
    const b=document.createElement('button');b.textContent='0'+id;b.onclick=()=>fusion?setPhase(id):choose(id);panel.append(b);return b;
  });
@@ -250,13 +258,13 @@ export function depthStudy(stage,canvas,language,motion,refresh,seal,halo,format
    if(!motion.matches)panel.append(cycle);
    cycle.onclick=()=>{automatic=!automatic;if(!spiral)elapsed=0;update();refresh()};
    update();
-   Promise.all([field(3),field(4)]).then(([tunnel,flower])=>{
+   if(!gl)useCanvas();else Promise.all([field(3),field(4)]).then(([tunnel,flower])=>{
      for(const [attr,v] of [[attrib,tunnel],[second,flower]]){
        gl.bindBuffer(gl.ARRAY_BUFFER,v);gl.enableVertexAttribArray(attr);
        gl.vertexAttribPointer(attr,3,gl.FLOAT,false,0,0);
      }
-     ready=5;canvas.dataset.depth=param;refresh();
-   }).catch(err=>{title.hidden=false;title.textContent='03 + 04 · '+err.message});
+     ready=5;canvas.dataset.depth=param;canvas.dataset.renderer='webgl2';refresh();
+   }).catch(useCanvas);
  }else choose(start);
  const distance=()=>{const [a,b]=[...touches.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
  const zoom=v=>{eye=Math.min(4.9,Math.max(1.5,v));refresh()};
@@ -297,6 +305,7 @@ export function depthStudy(stage,canvas,language,motion,refresh,seal,halo,format
    stop();
  },true);
  return {
+   resume(){automatic=true;if(!cycle.isConnected)panel.append(cycle);update();refresh()},
    get collapse(){return collapse},
    update(page){panel.hidden=!!page;if(language()!==lang)update()},
    render(g,x,y,r,time,amp,brightness,treble){
@@ -317,12 +326,12 @@ export function depthStudy(stage,canvas,language,motion,refresh,seal,halo,format
          const end=mode===4&&!motion.matches;
          collapse=end?smooth((elapsed-17)/6):motion.matches?0:Math.max(0,collapse-dt*rate/2.6);
          point=end?smooth((elapsed-21)/2)*(1-smooth((elapsed-23.4)/1.3)):0;
-         gl.uniform3f(spiralUniform,1,collapse,clock);
+         gl?.uniform3f(spiralUniform,1,collapse,clock);
          canvas.dataset.collapse=collapse.toFixed(3);
          canvas.dataset.point=point.toFixed(2);
        }
        for(let j=0;j<3;j++)shape[j]+=(poses[mode-1][j]-shape[j])*(motion.matches?1:1-Math.exp(-dt*.85*rate));
-       gl.uniform4f(journey,...shape,treble);
+       gl?.uniform4f(journey,...shape,treble);
        if(tae){
          const target=mode===4&&shape[2]>.86?1:0;
          merge=motion.matches?target:Math.max(0,Math.min(1,merge+(target?dt*rate/(spiral?2.7:4):-dt/2.4)));
@@ -333,7 +342,7 @@ export function depthStudy(stage,canvas,language,motion,refresh,seal,halo,format
        canvas.dataset.bloom=shape[0].toFixed(2);
      }
      const dim=Math.min(1536,Math.ceil(3.4*r));
-     if(buffer.width!==dim){buffer.width=buffer.height=dim;gl.viewport(0,0,dim,dim)}
+     if(buffer.width!==dim){buffer.width=buffer.height=dim;gl?.viewport(0,0,dim,dim)}
      if(!motion.matches&&last&&time>hold&&!touches.size){
        const dt=Math.min(.12,Math.max(0,time-last));
        if(!fusion)yaw+=Math.min(.08,dt)*.12;
@@ -344,13 +353,38 @@ export function depthStudy(stage,canvas,language,motion,refresh,seal,halo,format
      }
      last=time;
      const tilt=pitch+.22*(1-merge);
+     g.save();g.globalCompositeOperation='lighter';
+     if(gl){
      gl.uniform4f(camera,yaw,tilt,eye,merge);
      gl.uniform1f(density,cfg.density/100);
      gl.uniform4f(pulse,tuning?particleTime:time,amp,ready,brightness*cfg.light/100*Math.min(1,dim/820));
      gl.uniform1f(size,Math.max(1,dim/640)*cfg.grain/100);
      gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.POINTS,0,115200);
-     g.save();g.globalCompositeOperation='lighter';
      g.drawImage(buffer,x-r*1.7,y-r*1.7,3.4*r,3.4*r);
+     }else if(collapse<1){
+       // A projected particle field for browsers without a working WebGL 2 context.
+       const t=tuning?particleTime:time,scale=r*(1-collapse),spin=t*.145;
+       const count=Math.round(2600*cfg.density/100),cy=Math.cos(yaw),sy=Math.sin(yaw);
+       const cp=Math.cos(tilt),sp=Math.sin(tilt);
+       for(let side=0;side<2;side++){
+         const sign=side?1:-1;
+         g.fillStyle=merge>.45?(side?'#ff582d':'#348aff'):'#ffcf85';
+         for(let i=0;i<count;i++){
+           const u=(i+.5)/count,a=i*2.399963+spin,b=Math.sqrt(u);
+           const d=b*(.63+.29*Math.cos(6*a+t*.43)*shape[0])*(1-.55*shape[1])*(1+.06*amp);
+           const theta=sign*Math.PI*.5+Math.PI*b+.3*Math.sin(i*43.21);
+           const tail=1-.87*u,arc=.46+.38*u;
+           const X=d*Math.cos(a)*(1-merge)+merge*(arc*Math.cos(theta)+tail*.43*Math.cos(a));
+           const Y=d*Math.sin(a)*(1-merge)+merge*(arc*Math.sin(theta)+tail*.43*Math.sin(a));
+           const px=X*Math.cos(spin)-Y*Math.sin(spin),py=X*Math.sin(spin)+Y*Math.cos(spin);
+           const z=.24*Math.sin(a*3+t*.37)*tail,Z=sy*px+cy*z;
+           const k=3.4/Math.max(.4,eye-sp*py-cp*Z),size=Math.max(.75,r*.005*k*cfg.grain/100);
+           g.globalAlpha=Math.min(1,(.27+.42*(i%7)/7)*brightness*cfg.light/100*(1-collapse));
+           g.fillRect(x+scale*k*(cy*px-sy*z),y+scale*k*(cp*py-sp*Z),size,size);
+         }
+       }
+       g.globalAlpha=1;
+     }
      // The original six seals share the particle camera, including the near-side magnification.
      const {sin,cos,PI}=Math,tau=2*PI,cy=cos(yaw),sy=sin(yaw),cp=cos(tilt),sp=sin(tilt);
      function project(a,d,z){
