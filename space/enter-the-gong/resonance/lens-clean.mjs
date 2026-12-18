@@ -1,7 +1,7 @@
-import {pathFor,init,settings,remember,pageId} from '/routes.mjs?v=20261218052500622';
-import {waterChoices} from './water-options.mjs?v=20261218052500622';
-import {depthStudy} from './depth-clean.mjs?v=20261218052500622';
-import {orbitStones,drawBasalt,studyControls,animateSeal} from './celestial.mjs?v=20261218052500622';
+import {pathFor,init,settings,remember,pageId} from '/routes.mjs?v=20261218055825732';
+import {waterChoices} from './water-options.mjs?v=20261218055825732';
+import {depthStudy} from './depth-clean.mjs?v=20261218055825732';
+import {orbitStones,drawBasalt,studyControls,animateSeal} from './celestial.mjs?v=20261218055825732';
 const names={
  ko:['귀일','空','몸','울림','흔적','만남'],en:['RETURN TO ONE','VOID','BODY','RESONANCE','TRACES','ENCOUNTER'],
  ja:['帰一','空','身体','響き','痕跡','出会い'],'zh-Hans':['归一','空','身体','回响','痕迹','相遇'],
@@ -280,26 +280,53 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
    img.src=url;
  }
  setInterval(syncAlbum,30000);document.addEventListener('visibilitychange',syncAlbum);
- function display(id){
+ let book={revision:-1,pages:{}};
+ async function syncText(initial=false){
+   if(initial!==true&&(document.hidden||!page))return;
+   try{
+     const r=await fetch('/page-text.json?slot='+Math.floor(Date.now()/20000),{cache:'no-store',signal:AbortSignal.timeout(6500)});
+     if(!r.ok)return;
+     const data=await r.json();
+     if(!data.pages||!Number.isSafeInteger(data.revision)||data.revision<=book.revision)return;
+     const old=book;book=data;
+     if(page&&JSON.stringify(old.pages[page]?.[language()])!==JSON.stringify(book.pages[page]?.[language()]))display(page,true);
+   }catch{}
+ }
+ setInterval(syncText,20000);document.addEventListener('visibilitychange',syncText);
+ function display(id,updating=false){
    const item=routes?.[id],l=language();
    if(item&&stones.includes(id))explored.add(stones.indexOf(id));
    page=item?id:'';dirty=true;paper.hidden=!page;nav.hidden=!!page;
    tone(!page?-1:id==='performance'?1:id==='visit'?2:0);
    document.body.classList.toggle('reading',!!page);
    if(!item){canvas.focus({preventScroll:true});return}
+   const scroll=paper.scrollTop;
+   if(!updating)syncText();
+   const copy=book.pages[id]?.[l];
+   const existing=new Map([...paper.querySelectorAll('[data-photo]')].map(el=>[el.dataset.photo,el]));
    paper.replaceChildren();paper.dataset.route=id;
    function line(tag,text){
      const el=document.createElement(tag);el.textContent=text;paper.append(el);return el;
    }
-   if(id==='return-to-one'){
+   if(copy){
+     line('h1',copy.title);if(copy.subtitle)line('small',copy.subtitle);
+   }else if(id==='return-to-one'){
      line('h1','귀일(歸一)');
      line('small','RETURN TO ONE');
    }else{
      line('h1',item.title[l]);
      if(l!=='en'&&item.title[l]!==item.title.en)line('small',id==='visit'?'VISIT':item.title.en.toUpperCase());
    }
-   const photo=key=>{const el=document.createElement('div');el.dataset.photo=key;paper.append(el);showPhoto(el)};
+   const photo=key=>{const el=existing.get(key)||document.createElement('div');el.dataset.photo=key;paper.append(el);showPhoto(el)};
    photo(id);syncAlbum();
+   if(copy){
+     for(const p of copy.body.split(/\n{2,}/))if(p.trim())line('p',p);
+     copy.sections.forEach((row,i)=>{
+       if(row.heading)line('h2',row.heading);
+       if(id==='enter'||id==='composition')photo(id+'-'+i);
+       if(row.text)line('p',row.text);
+     });
+   }else{
    const brief=['lab','process','return-to-one','philosophy','artists','enter'].includes(id);
    if(id!=='visit'&&id!=='performance')for(const p of item.body[l].slice(0,brief?1:undefined))line('p',p);
    const items=[...(item.items||[])];
@@ -307,20 +334,23 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
    if(id!=='artists')items.slice(0,id==='composition'?4:undefined).forEach((row,i)=>{
      line('h2',row.title[l]);if(id==='enter'||id==='composition')photo(id+'-'+i);line('p',row.text[l]);
    });
+   }
    for(const link of item.links||[]){
      if(link.href==='https://guide.enterthegong.art/'){const el=line('a',link.label[l]);el.href=link.href;el.target='_blank';el.rel='noopener'}
    }
    const related={visit:['performance','contact'],performance:['visit'],artists:['process','lab','archive'],composition:['enter'],archive:['process','lab'],'return-to-one':['the-work','philosophy']};
    for(const key of related[id]||[]){line('button',routes[key].title[l]+'  →').onclick=()=>visit(key)}
    line('button','↑  '+({ko:'구체로 돌아가기',en:'Back to the sphere',ja:'球体に戻る','zh-Hans':'返回球体',ru:'Назад к сфере'})[l]).onclick=close;
-   paper.scrollTop=0;paper.focus({preventScroll:true});
+   paper.scrollTop=updating?scroll:0;if(!updating)paper.focus({preventScroll:true});
  }
  function restore(){
    if(blocked())return;
    if(history.state?.turn!=null){turn=target=history.state.turn;zoom=goal=history.state.goal}
    display(settings().get('page'));
  }
- fetch('/projects.json?v=20261218052500622').then(r=>r.json()).then(data=>{
+ const firstCopy=syncText(true);
+ fetch('/projects.json?v=20261218055825732').then(r=>r.json()).then(async data=>{
+   await Promise.race([firstCopy,new Promise(resolve=>setTimeout(resolve,900))]);
    routes=Object.fromEntries(data['enter-the-gong'].routes.map(r=>[r.id,r]));
    if(settings().has('page'))restore();
  }).catch(()=>{routes=null});
