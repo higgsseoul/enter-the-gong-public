@@ -158,6 +158,8 @@ body,body header,body header *,#stage,#stage *{-webkit-user-select:none;user-sel
 
 #startOrbit:not([hidden]){position:absolute;z-index:6;top:12%;left:5%;min-height:44px;padding:0 12px;font:14px Tide,serif;color:#ffdfad;background:#100b1059;border:1px solid #ffdfad59;border-radius:24px}
 
+#waterText [data-photo] img{display:block;width:100%;height:auto;max-height:65svh;object-fit:contain;margin:1.4rem auto 2rem}
+
 #water-choice{position:absolute;z-index:2;top:78%;left:50%;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;max-width:94vw;color:#ffe1b9;text-align:center}
 #water-choice[hidden]{display:none}
 #water-choice button{position:relative;display:flex;justify-content:center;align-items:center;min-height:46px;min-width:44px;padding:0;background:transparent;color:inherit;cursor:pointer;font:normal clamp(17px,2.8svh,26px)/1.4 Tide,serif;letter-spacing:.25em;text-indent:.25em;text-shadow:0 1px 5px #0b0708,0 0 16px #ffa45960}

@@ -1,7 +1,7 @@
-import {pathFor,init,settings,remember,pageId} from '/routes.mjs?v=20261217151002383';
-import {waterChoices} from './water-options.mjs?v=20261217151002383';
-import {depthStudy} from './depth-clean.mjs?v=20261217151002383';
-import {orbitStones,drawBasalt,studyControls,animateSeal} from './celestial.mjs?v=20261217151002383';
+import {pathFor,init,settings,remember,pageId} from '/routes.mjs?v=20261218052500622';
+import {waterChoices} from './water-options.mjs?v=20261218052500622';
+import {depthStudy} from './depth-clean.mjs?v=20261218052500622';
+import {orbitStones,drawBasalt,studyControls,animateSeal} from './celestial.mjs?v=20261218052500622';
 const names={
  ko:['귀일','空','몸','울림','흔적','만남'],en:['RETURN TO ONE','VOID','BODY','RESONANCE','TRACES','ENCOUNTER'],
  ja:['帰一','空','身体','響き','痕跡','出会い'],'zh-Hans':['归一','空','身体','回响','痕迹','相遇'],
@@ -257,6 +257,29 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
    if(history.state?.water)history.back();
    else{history.replaceState(null,'','/space');display('')}
  }
+ let album={};
+ async function syncAlbum(){
+   if(!page||document.hidden)return;
+   const requestPage=page;
+   try{
+     const r=await fetch('/gallery.json?slot='+Math.floor(Date.now()/30000),{cache:'no-store'});
+     if(!r.ok||requestPage!==page)return;
+     const data=await r.json();
+     if(!data.photos||requestPage!==page)return;
+     album=data.photos;
+     for(const place of paper.querySelectorAll('[data-photo]'))showPhoto(place);
+   }catch{}
+ }
+ function showPhoto(place){
+   const key=album[place.dataset.photo];
+   if(!/^[a-f0-9]{64}$/.test(key)){place.replaceChildren();return}
+   const url='/photos/'+key+'.jpg';
+   if(place.firstChild?.getAttribute('src')===url)return;
+   const img=new Image();img.alt='';img.decoding='async';
+   img.onload=()=>{if(album[place.dataset.photo]===key)place.replaceChildren(img)};
+   img.src=url;
+ }
+ setInterval(syncAlbum,30000);document.addEventListener('visibilitychange',syncAlbum);
  function display(id){
    const item=routes?.[id],l=language();
    if(item&&stones.includes(id))explored.add(stones.indexOf(id));
@@ -275,10 +298,15 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
      line('h1',item.title[l]);
      if(l!=='en'&&item.title[l]!==item.title.en)line('small',id==='visit'?'VISIT':item.title.en.toUpperCase());
    }
-   if(id!=='visit'&&id!=='performance')for(const p of item.body[l])line('p',p);
+   const photo=key=>{const el=document.createElement('div');el.dataset.photo=key;paper.append(el);showPhoto(el)};
+   photo(id);syncAlbum();
+   const brief=['lab','process','return-to-one','philosophy','artists','enter'].includes(id);
+   if(id!=='visit'&&id!=='performance')for(const p of item.body[l].slice(0,brief?1:undefined))line('p',p);
    const items=[...(item.items||[])];
    if(id==='visit')items.sort((a,b)=>Number(a.key==='venue-duration')-Number(b.key==='venue-duration'));
-   for(const row of items){line('h2',row.title[l]);line('p',row.text[l])}
+   if(id!=='artists')items.slice(0,id==='composition'?4:undefined).forEach((row,i)=>{
+     line('h2',row.title[l]);if(id==='enter'||id==='composition')photo(id+'-'+i);line('p',row.text[l]);
+   });
    for(const link of item.links||[]){
      if(link.href==='https://guide.enterthegong.art/'){const el=line('a',link.label[l]);el.href=link.href;el.target='_blank';el.rel='noopener'}
    }
@@ -292,7 +320,7 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
    if(history.state?.turn!=null){turn=target=history.state.turn;zoom=goal=history.state.goal}
    display(settings().get('page'));
  }
- fetch('/projects.json?v=20261217151002383').then(r=>r.json()).then(data=>{
+ fetch('/projects.json?v=20261218052500622').then(r=>r.json()).then(data=>{
    routes=Object.fromEntries(data['enter-the-gong'].routes.map(r=>[r.id,r]));
    if(settings().has('page'))restore();
  }).catch(()=>{routes=null});
