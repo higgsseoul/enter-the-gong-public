@@ -200,15 +200,29 @@ body,body header,body header *,#stage,#stage *{-webkit-user-select:none;user-sel
 #orbitUI .chapter{display:flex;align-items:center;justify-content:space-between;margin:0 3%;font-size:clamp(19px,3svh,30px);letter-spacing:.18em}
 #orbitUI .chapter button{letter-spacing:inherit}
 #orbitUI .chapter button:first-child,#orbitUI .chapter button:last-child{font:32px Georgia}
-#orbitUI .guide{font:12px system-ui;color:#ead8c4;margin:3px 0 12px}
-#orbitUI .more{border:1px solid #f5d4969c;border-radius:40px;padding:0 24px;background:#140e12a8}
+
+#orbitUI .more{border:0;box-shadow:none;padding:0 24px;background:transparent}
 #orbitUI .toggle{display:block;margin:6px auto 0;color:#ffdfae;font:13px system-ui}
 #contents{display:grid;grid-template-columns:1fr 1fr;background:linear-gradient(transparent,#090609cc)}
 #contents button{text-align:left;padding:8px 5px;border-top:1px solid #ffdcaa42;font-size:16px;white-space:pre-wrap}
 #contents button[aria-current=true]{color:#ffcf85;border-color:#ffcf85}
 #contents span{display:block;white-space:normal;font:11px/1.4 system-ui;color:#dfc9ad}
-@media(max-height:670px){#orbitUI{bottom:2px}#orbitUI .guide{margin:0 0 3px}#orbitUI .toggle{margin:0}#contents button{padding:3px;font-size:14px}}
+@media(max-height:670px){#orbitUI{bottom:2px}#orbitUI .toggle{margin:0}#contents button{padding:3px;font-size:14px}}
 @media(max-height:480px){#orbitUI{left:auto;right:3%;transform:none;width:45%;background:#0b07099c}#contents span{display:none}}
 #orbitUI button{-webkit-tap-highlight-color:transparent}
 #orbitUI button:focus-visible{outline:1px solid #ffe2ad;outline-offset:-2px}
 @media(max-height:670px){#orbitUI .toggle{margin:0 auto}}
+#stage #backStones:not([hidden]){
+ position:absolute;top:auto;right:auto;left:50%;transform:translateX(-50%);
+ bottom:calc(max(8px,env(safe-area-inset-bottom)) + clamp(46px,7.8svh,92px));
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;
+ min-width:148px;height:50px;padding:0 14px;white-space:nowrap;
+ font:400 11px/1.5 system-ui,sans-serif;letter-spacing:.07em;color:rgb(255 215 159 / .74);
+ background:none;border:0;text-shadow:0 1px 5px #000;touch-action:none;cursor:pointer;
+}
+#backStones::before{content:'';width:9px;height:9px;border-top:1px solid;border-left:1px solid;transform:rotate(45deg)}
+#stage #backStones:is(:focus-visible,:hover){color:#ffe3ba}
+@media(prefers-reduced-motion:no-preference){
+ #backStones::before{animation:riseHint 3.4s ease-in-out infinite}
+ @keyframes riseHint{50%{transform:translateY(-4px) rotate(45deg);opacity:.56}}
+}

@@ -1,5 +1,5 @@
-import {pathFor,init,settings,remember,pageId} from '/routes.mjs?v=20261220013708942';
-import {touchField} from '../monument/touch-field.mjs?v=20261220013708942';
+import {pathFor,init,settings,remember,pageId} from '/routes.mjs?v=20261220020827074';
+import {touchField} from '../monument/touch-field.mjs?v=20261220020827074';
 
 const $=s=>document.querySelector(s);
 const words={
@@ -241,7 +241,7 @@ function bindGate(doc){
 motion.onchange=()=>{paused=motion.matches;labels();dirty=true};
 addEventListener('pagehide',stop);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
-import {performance as facts} from '../monument/public-program.mjs?v=20261220013708942';
+import {performance as facts} from '../monument/public-program.mjs?v=20261220020827074';
 const textBank={
  ko:['기억의 바다','아홉 개의 존재','침묵의 석주','사건의 지평선','공의 의식','수면을 눌러 공연 정보 보기','빛을 선택하세요','석주를 선택하세요','구체를 길게 눌러 귀일','다시 바다로','움직임','울림','라이브 디렉션','작품','철학','몸','소리','기록','관람','이전','다음'],
  en:['Sea of Memory','The Nine','Silent Monoliths','Event Horizon','Ritual of the Gong','Tap the water for show details','Choose a light','Choose a stone','Hold the sphere to return to one','Back to the sea','Movement','Resonance','Live direction','Work','Philosophy','Body','Sound','Archive','Visit','Previous','Next'],
@@ -378,7 +378,7 @@ function drawTide(ctx,w,h){
 
 function gate(){
  const f=document.createElement('iframe');frame=f;f.style.opacity='0';
- f.title=L[5];f.src='../monument/index.html?v=20261220013708942';
+ f.title=L[5];f.src='../monument/index.html?v=20261220020827074';
  f.onload=()=>{
    const doc=f.contentDocument;if(!doc)return;
    doc.querySelector('#lang').addEventListener('change',e=>remember(e.target.value));bindGate(doc);f.style.opacity='1';const entryLink=doc.querySelector('.entry');
@@ -418,7 +418,7 @@ let loading=false;
 async function setup(){
  if(loading)return;loading=true;
  try{
-   const {create}=await import('./space.mjs?v=20261220013708942');engine=create($('#view'));engine.space(id);engine.id=id;
+   const {create}=await import('./space.mjs?v=20261220020827074');engine=create($('#view'));engine.space(id);engine.id=id;
    plate=touchField();plate.ready.then(()=>dirty=true);requestAnimationFrame(draw);
  }catch(e){$('#error').textContent=L[19];console.error(e)}
 }
@@ -458,9 +458,9 @@ addEventListener('keydown',e=>{
  }
 });
 const portalCSS="body .foyer .entrance{align-self:start;margin-top:clamp(8px,4svh,50px);padding:0;max-width:min(42vw,32rem);text-shadow:0 2px 14px #180e14}\nbody .foyer .entrance h1{font-size:clamp(52px,7vw,108px);margin:0 0 .22em}\nbody .foyer .entrance h1:is(:lang(en),:lang(ru)){font-size:clamp(30px,4.4vw,75px)}\nbody .foyer .performance-facts{grid-template-columns:repeat(2,minmax(0,1fr))}\nbody .foyer .performance{max-width:360px;display:none}\nbody .foyer .entry{position:absolute;z-index:5;left:var(--gate-x,72.4%);top:var(--gate-y,64.7%);transform:translate(-50%,-50%);width:clamp(50px,6vmax,90px);height:clamp(50px,6vmax,90px);padding:0;border-radius:50%;cursor:pointer;font-size:0!important;color:transparent!important;user-select:none;overflow:hidden;touch-action:manipulation}\nbody .foyer .entry:hover,body .foyer .entry:focus-visible{box-shadow:0 0 26px #ffcd8180}\nbody .foyer .entry:after,body .foyer .entry:before{display:none}\nbody .foyer .arrival-actions{position:absolute;left:var(--gutter);bottom:calc(82px + env(safe-area-inset-bottom))}\nbody .foyer[data-crossing] :is(.landscape,.dust){transform:scale(1.95);transition:transform 3.6s cubic-bezier(.34,.02,.35,1)}\nbody .foyer[data-crossing] .threshold-veil{opacity:.46;transition:opacity 2.8s}\nbody .foyer[data-crossing] :is(.top,.entrance,.chapters){transition:opacity .9s}\n@media(max-width:760px){\n body .foyer .entrance{max-width:63vw;margin-top:3svh}\n body .foyer .performance-facts dd{font-size:13px}\n body .foyer .work-name{font-size:10px;margin-bottom:8px}\n body .foyer .arrival-actions{bottom:calc(68px + env(safe-area-inset-bottom))}\n}\n@media(max-height:640px){\n body .foyer .entrance{margin-top:10px}\n body .foyer .entrance h1{font-size:38px}\n body .foyer .performance{padding-top:6px}\n body .foyer .performance-facts{gap:3px}\n body .foyer .performance-facts dt{font-size:10px}\n body .foyer .performance-facts dd{font-size:11px}\n}\n@media(max-height:490px){body .foyer .performance-facts{display:none}body .foyer .arrival-actions{left:auto;right:var(--gutter);bottom:69px}}\n@media(prefers-reduced-motion:reduce){body .foyer[data-crossing] :is(.landscape,.dust){transform:none}}\n";
-import {createGongMix} from '../theme-review/gong.mjs?v=20261220013708942';
-import {limits,initial} from '../rooms/sound-settings.mjs?v=20261220013708942';
-const endpoint='../monument/resonance.json?v=20261220013708942';
+import {createGongMix} from '../theme-review/gong.mjs?v=20261220020827074';
+import {limits,initial} from '../rooms/sound-settings.mjs?v=20261220020827074';
+const endpoint='../monument/resonance.json?v=20261220020827074';
 let formation=10;
 let revision=-1,modified=false,refreshEditor=()=>{},gong={...initial},strikeContext,gongMix,preparing,epoch=0;
 const changed=()=>{modified=true;const msg=$('#surface output');if(msg)msg.textContent='저장 전'};
@@ -498,7 +498,7 @@ async function updateMix(){
    const data=await r.json();
    if(data.revision<=revision||modified)return;
    if(data.revision===0){
-     const saved=await fetch('../monument/gong-settings.json?v=20261220013708942',{cache:'no-store'}).then(r=>r.json());
+     const saved=await fetch('../monument/gong-settings.json?v=20261220020827074',{cache:'no-store'}).then(r=>r.json());
      data.settings.gong=saved.settings;
    }
    if(data.revision<=revision||modified)return;
@@ -573,7 +573,7 @@ function installPortal(doc){
  gate.addEventListener('click',hit);
 }
 
-import {createLens} from './lens-clean.mjs?v=20261220013708942';
+import {createLens} from './lens-clean.mjs?v=20261220020827074';
 const lensMode=true;
 let mounted=false;
 function mountLens(){

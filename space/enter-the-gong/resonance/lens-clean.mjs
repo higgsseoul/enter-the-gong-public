@@ -1,7 +1,7 @@
-import {pathFor,init,settings,remember,pageId} from '/routes.mjs?v=20261220013708942';
-import {waterChoices} from './water-options.mjs?v=20261220013708942';
-import {depthStudy} from './depth-clean.mjs?v=20261220013708942';
-import {orbitStones,drawBasalt,studyControls,animateSeal} from './celestial.mjs?v=20261220013708942';
+import {pathFor,init,settings,remember,pageId} from '/routes.mjs?v=20261220020827074';
+import {waterChoices} from './water-options.mjs?v=20261220020827074';
+import {depthStudy} from './depth-clean.mjs?v=20261220020827074';
+import {orbitStones,drawBasalt,studyControls,animateSeal} from './celestial.mjs?v=20261220020827074';
 const names={
  ko:['귀일','空','몸','울림','흔적','만남'],en:['RETURN TO ONE','VOID','BODY','RESONANCE','TRACES','ENCOUNTER'],
  ja:['帰一','空','身体','響き','痕跡','出会い'],'zh-Hans':['归一','空','身体','回响','痕迹','相遇'],
@@ -216,7 +216,7 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
  const tour=volume&&zoom===1&&settings().get('depth')==='spiral';
  const preview=!tour&&(!!study||settings().get('mandala')==='preview');
  const backToStones=document.createElement('button');
- let completed=false,settled=0,restSince=0,resumeAt=0;
+ let retreat=null;let completed=false,settled=0,restSince=0,resumeAt=0;
  const play=document.createElement('button');
  if(tour){
    play.id='startOrbit';play.hidden=true;stage.append(play);
@@ -228,7 +228,36 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
  }
  if(tour){
    backToStones.id='backStones';backToStones.hidden=true;stage.append(backToStones);
-   backToStones.onclick=()=>{goal=1;dirty=true;canvas.focus()};
+   
+   function returnToRing(){
+     if(page||goal!==0||retreat)return;
+     target=Math.round(turn);
+     retreat={from:zoom,elapsed:0};
+     goal=1;dirty=true;restSince=0;settled=0;
+     resumeAt=performance.now()+14000;
+     backToStones.hidden=true;
+     canvas.focus({preventScroll:true});
+   }
+   backToStones.onclick=returnToRing;
+   let swipe;
+   stage.addEventListener('pointerdown',e=>{
+     swipe=null;
+     if(!e.isPrimary||e.button!==0||goal!==0||page||backToStones.hidden)return;
+     if(e.target!==backToStones&&(e.target!==canvas||e.clientY<innerHeight*.64))return;
+     swipe={id:e.pointerId,x:e.clientX,y:e.clientY};
+     if(e.target===backToStones)backToStones.setPointerCapture(e.pointerId);
+   },true);
+   stage.addEventListener('pointercancel',()=>{swipe=null},true);
+   stage.addEventListener('pointerup',e=>{
+     if(!swipe||swipe.id!==e.pointerId)return;
+     const dy=swipe.y-e.clientY,dx=Math.abs(swipe.x-e.clientX);
+     swipe=null;
+     if(dy>42&&dy>dx*1.45)returnToRing();
+   },true);
+   backToStones.addEventListener('keydown',e=>{
+     if(e.key==='ArrowUp'){e.preventDefault();returnToRing()}
+   });
+   
  }
  const redrawChoices=waterChoices({stage,stones,names,wrap,
    go:i=>{hit();focusStone(i);visit(stones[i])},label:id=>book.pages[id]?.[language()]?.title,rotate:delta=>{target+=delta;dirty=true}});
@@ -349,7 +378,7 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
    display(settings().get('page'));
  }
  const firstCopy=syncText(true);
- fetch('/projects.json?v=20261220013708942').then(r=>r.json()).then(async data=>{
+ fetch('/projects.json?v=20261220020827074').then(r=>r.json()).then(async data=>{
    await Promise.race([firstCopy,new Promise(resolve=>setTimeout(resolve,900))]);
    routes=Object.fromEntries(data['enter-the-gong'].routes.map(r=>[r.id,r]));
    if(settings().has('page'))restore();
@@ -397,7 +426,7 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
  addEventListener('keydown',e=>{
    if(stage.dataset.index||blocked()||e.target.closest('select,input,textarea,details')||e.altKey||e.metaKey||e.ctrlKey)return;
    if(tour&&!page&&goal===0){
-     if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();goal=1;dirty=true}
+     if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();backToStones.click()}
      return;
    }
    if(e.key==='Escape'&&(page||goal>0)){e.preventDefault();e.stopImmediatePropagation();if(page)close();else goal=0;return}
@@ -533,7 +562,15 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
        turn=motion.matches||Math.abs(delta)<=stride?target:turn+Math.sign(delta)*stride;
        dirty=true;
      }
-     zoom=step(zoom,goal,.004);
+     
+     if(retreat&&goal!==1)retreat=null;
+     if(retreat){
+       retreat.elapsed+=dt;
+       const progress=motion.matches?1:Math.min(1,retreat.elapsed/1650);
+       zoom=mix(retreat.from,1,progress);
+       dirty=true;
+       if(progress===1)retreat=null;
+     }else zoom=step(zoom,goal,.004);
    }
    reading=step(reading,page?1:0,.0038);
    const resting=!page&&zoom>.95&&Math.abs(turn-target)<.012&&!fingers.size;
@@ -560,8 +597,9 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
    if(dirty){
      study?.update(page||(tour&&zoom>.5));
      if(tour){
-       backToStones.hidden=!!page||zoom>.5;
-       backToStones.textContent='↶ '+({ko:'석주',en:'Stones',ja:'石柱','zh-Hans':'石柱',ru:'Камни'})[lang];
+       backToStones.hidden=!!page||goal!==0||zoom>.5;
+       const hint=({ko:'위로 쓸어 석주로',en:'Swipe up to return',ja:'上にスワイプして石柱へ','zh-Hans':'向上滑动返回石柱',ru:'Смахните вверх к колоннам'})[lang];
+       if(backToStones.textContent!==hint)backToStones.textContent=hint;
        canvas.dataset.stones=String(boxes.length);
      }
      canvas.dataset.explored=explored.size;

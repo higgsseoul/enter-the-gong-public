@@ -1,8 +1,8 @@
-import {pathFor,init,settings,remember,pageId} from '/routes.mjs?v=20261220013708942';
-import {gatewayLight} from '../monument/gateway-light.mjs?v=20261220013708942';
-import {naturalField} from '../monument/natural-field.mjs?v=20261220013708942';
-import {weather} from '../monument/public-program.mjs?v=20261220013708942';
-import {defaultEffects,validEffects} from '../monument/effects-settings.mjs?v=20261220013708942';
+import {pathFor,init,settings,remember,pageId} from '/routes.mjs?v=20261220020827074';
+import {gatewayLight} from '../monument/gateway-light.mjs?v=20261220020827074';
+import {naturalField} from '../monument/natural-field.mjs?v=20261220020827074';
+import {weather} from '../monument/public-program.mjs?v=20261220020827074';
+import {defaultEffects,validEffects} from '../monument/effects-settings.mjs?v=20261220020827074';
 const groups=[
  ['return-to-one','the-work','philosophy'],
  ['enter','composition'],
@@ -76,10 +76,10 @@ if(!root){
  for(const target of document.querySelectorAll('#lang,#language'))target.addEventListener('change',()=>queueMicrotask(refresh));
  window.addEventListener('popstate',()=>queueMicrotask(refresh));
 }else if(window===window.parent){
- import('../resonance/pages.mjs?v=20261220013708942');
- const project=(await fetch('/projects.json?v=20261220013708942').then(r=>r.json()))['enter-the-gong'];
+ import('../resonance/pages.mjs?v=20261220020827074');
+ const project=(await fetch('/projects.json?v=20261220020827074').then(r=>r.json()))['enter-the-gong'];
  const routes=Object.fromEntries(project.routes.map(r=>[r.id,r]));
- const legacy=[...document.querySelectorAll('link[rel=stylesheet]')].filter(l=>!l.href.endsWith('/navigation/menu.css?v=20261220013708942'));
+ const legacy=[...document.querySelectorAll('link[rel=stylesheet]')].filter(l=>!l.href.endsWith('/navigation/menu.css?v=20261220020827074'));
  const panorama=node('div','sand-sky');
  const image=node('img','landscape');image.alt='';image.src='/space/enter-the-gong/monument/basalt-gate-sunset.webp';
  const canvas=node('canvas','dust');canvas.setAttribute('aria-hidden','true');
@@ -102,7 +102,7 @@ if(!root){
    if(!light){
      light=gatewayLight(panorama,naturalField(weather,settings),settings);
      pause.remove();
-     fetch('/space/enter-the-gong/monument/effects-settings.json?v=20261220013708942').then(r=>r.json()).then(record=>{
+     fetch('/space/enter-the-gong/monument/effects-settings.json?v=20261220020827074').then(r=>r.json()).then(record=>{
        if(validEffects(record.settings)){Object.assign(settings,record.settings);light.refresh()}
      }).catch(()=>{});
    }
