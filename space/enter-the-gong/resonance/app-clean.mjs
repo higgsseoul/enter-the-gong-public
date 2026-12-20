@@ -1,5 +1,5 @@
-import {pathFor,init,settings,remember,pageId} from '/routes.mjs?v=20261218055825732';
-import {touchField} from '../monument/touch-field.mjs?v=20261218055825732';
+import {pathFor,init,settings,remember,pageId} from '/routes.mjs?v=20261220013708942';
+import {touchField} from '../monument/touch-field.mjs?v=20261220013708942';
 
 const $=s=>document.querySelector(s);
 const words={
@@ -189,11 +189,11 @@ function toggle(){
 function wake(){if(wanted&&!playing&&!document.hidden)play()}
 function resumeOnInput(doc){
  const start=e=>{
-   if(!wanted||playing||document.hidden||e.target.closest?.('button,select,input,summary,a.entry'))return;
+   if(!wanted||playing||document.hidden||e.target.closest?.('button,select,input,summary'))return;
    if(listener?.state==='suspended')listener.resume().catch(()=>{});
-   wake();
+   if(listener?.state!=='running')wake();
  };
- doc.addEventListener('touchend',start,{passive:true,capture:true});
+ doc.addEventListener('pointerup',start,{passive:true,capture:true});doc.addEventListener('touchend',start,{passive:true,capture:true});
  doc.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')start(e)},true);
 }
 resumeOnInput(document);
@@ -241,7 +241,7 @@ function bindGate(doc){
 motion.onchange=()=>{paused=motion.matches;labels();dirty=true};
 addEventListener('pagehide',stop);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
-import {performance as facts} from '../monument/public-program.mjs?v=20261218055825732';
+import {performance as facts} from '../monument/public-program.mjs?v=20261220013708942';
 const textBank={
  ko:['기억의 바다','아홉 개의 존재','침묵의 석주','사건의 지평선','공의 의식','수면을 눌러 공연 정보 보기','빛을 선택하세요','석주를 선택하세요','구체를 길게 눌러 귀일','다시 바다로','움직임','울림','라이브 디렉션','작품','철학','몸','소리','기록','관람','이전','다음'],
  en:['Sea of Memory','The Nine','Silent Monoliths','Event Horizon','Ritual of the Gong','Tap the water for show details','Choose a light','Choose a stone','Hold the sphere to return to one','Back to the sea','Movement','Resonance','Live direction','Work','Philosophy','Body','Sound','Archive','Visit','Previous','Next'],
@@ -378,7 +378,7 @@ function drawTide(ctx,w,h){
 
 function gate(){
  const f=document.createElement('iframe');frame=f;f.style.opacity='0';
- f.title=L[5];f.src='../monument/index.html?v=20261218055825732';
+ f.title=L[5];f.src='../monument/index.html?v=20261220013708942';
  f.onload=()=>{
    const doc=f.contentDocument;if(!doc)return;
    doc.querySelector('#lang').addEventListener('change',e=>remember(e.target.value));bindGate(doc);f.style.opacity='1';const entryLink=doc.querySelector('.entry');
@@ -408,7 +408,7 @@ function read(){
  $('#all').href='/';$('#all').textContent='← '+L[7];
  if(frame){const old=frame;frame=null;old.style.pointerEvents='none';old.style.transition=motion.matches?'none':'opacity 3s ease-in-out .8s';old.style.opacity=0;setTimeout(()=>old.remove(),motion.matches?0:4050)}
  id=0;j=Math.max(0,keys.indexOf(p.get('chapter')));
-if(p.get('gate')==='1'){gate();voice?.mix?.();return}
+if(p.get('gate')==='1'){gate();wake();voice?.mix?.();return}
  buttons.forEach((b,i)=>b.textContent=L[12+i]);
  document.body.style.setProperty('--gold','#ffcd92');
  sync();seek(j,!engine||paused);entry=t;
@@ -418,7 +418,7 @@ let loading=false;
 async function setup(){
  if(loading)return;loading=true;
  try{
-   const {create}=await import('./space.mjs?v=20261218055825732');engine=create($('#view'));engine.space(id);engine.id=id;
+   const {create}=await import('./space.mjs?v=20261220013708942');engine=create($('#view'));engine.space(id);engine.id=id;
    plate=touchField();plate.ready.then(()=>dirty=true);requestAnimationFrame(draw);
  }catch(e){$('#error').textContent=L[19];console.error(e)}
 }
@@ -458,9 +458,9 @@ addEventListener('keydown',e=>{
  }
 });
 const portalCSS="body .foyer .entrance{align-self:start;margin-top:clamp(8px,4svh,50px);padding:0;max-width:min(42vw,32rem);text-shadow:0 2px 14px #180e14}\nbody .foyer .entrance h1{font-size:clamp(52px,7vw,108px);margin:0 0 .22em}\nbody .foyer .entrance h1:is(:lang(en),:lang(ru)){font-size:clamp(30px,4.4vw,75px)}\nbody .foyer .performance-facts{grid-template-columns:repeat(2,minmax(0,1fr))}\nbody .foyer .performance{max-width:360px;display:none}\nbody .foyer .entry{position:absolute;z-index:5;left:var(--gate-x,72.4%);top:var(--gate-y,64.7%);transform:translate(-50%,-50%);width:clamp(50px,6vmax,90px);height:clamp(50px,6vmax,90px);padding:0;border-radius:50%;cursor:pointer;font-size:0!important;color:transparent!important;user-select:none;overflow:hidden;touch-action:manipulation}\nbody .foyer .entry:hover,body .foyer .entry:focus-visible{box-shadow:0 0 26px #ffcd8180}\nbody .foyer .entry:after,body .foyer .entry:before{display:none}\nbody .foyer .arrival-actions{position:absolute;left:var(--gutter);bottom:calc(82px + env(safe-area-inset-bottom))}\nbody .foyer[data-crossing] :is(.landscape,.dust){transform:scale(1.95);transition:transform 3.6s cubic-bezier(.34,.02,.35,1)}\nbody .foyer[data-crossing] .threshold-veil{opacity:.46;transition:opacity 2.8s}\nbody .foyer[data-crossing] :is(.top,.entrance,.chapters){transition:opacity .9s}\n@media(max-width:760px){\n body .foyer .entrance{max-width:63vw;margin-top:3svh}\n body .foyer .performance-facts dd{font-size:13px}\n body .foyer .work-name{font-size:10px;margin-bottom:8px}\n body .foyer .arrival-actions{bottom:calc(68px + env(safe-area-inset-bottom))}\n}\n@media(max-height:640px){\n body .foyer .entrance{margin-top:10px}\n body .foyer .entrance h1{font-size:38px}\n body .foyer .performance{padding-top:6px}\n body .foyer .performance-facts{gap:3px}\n body .foyer .performance-facts dt{font-size:10px}\n body .foyer .performance-facts dd{font-size:11px}\n}\n@media(max-height:490px){body .foyer .performance-facts{display:none}body .foyer .arrival-actions{left:auto;right:var(--gutter);bottom:69px}}\n@media(prefers-reduced-motion:reduce){body .foyer[data-crossing] :is(.landscape,.dust){transform:none}}\n";
-import {createGongMix} from '../theme-review/gong.mjs?v=20261218055825732';
-import {limits,initial} from '../rooms/sound-settings.mjs?v=20261218055825732';
-const endpoint='../monument/resonance.json?v=20261218055825732';
+import {createGongMix} from '../theme-review/gong.mjs?v=20261220013708942';
+import {limits,initial} from '../rooms/sound-settings.mjs?v=20261220013708942';
+const endpoint='../monument/resonance.json?v=20261220013708942';
 let formation=10;
 let revision=-1,modified=false,refreshEditor=()=>{},gong={...initial},strikeContext,gongMix,preparing,epoch=0;
 const changed=()=>{modified=true;const msg=$('#surface output');if(msg)msg.textContent='저장 전'};
@@ -498,7 +498,7 @@ async function updateMix(){
    const data=await r.json();
    if(data.revision<=revision||modified)return;
    if(data.revision===0){
-     const saved=await fetch('../monument/gong-settings.json?v=20261218055825732',{cache:'no-store'}).then(r=>r.json());
+     const saved=await fetch('../monument/gong-settings.json?v=20261220013708942',{cache:'no-store'}).then(r=>r.json());
      data.settings.gong=saved.settings;
    }
    if(data.revision<=revision||modified)return;
@@ -513,9 +513,59 @@ async function updateMix(){
 function installPortal(doc){
  const gate=doc.querySelector('.foyer'),entry=doc.querySelector('.entry');
  for(const id of ['gong-toggle','gong-hit'])doc.getElementById(id)?.remove();
+ 
  gate.append(entry);
+ halo(doc,entry,gate);
+ function halo(doc,entry,gate){
+ const field=doc.createElement('canvas');
+ field.className='orb-field';field.setAttribute('aria-hidden','true');
+ field.width=field.height=416;entry.replaceChildren(field);
+ const labels={ko:'공간 입장',en:'Enter',ja:'入場','zh-Hans':'进入',ru:'Войти'};
+ const update=()=>entry.setAttribute('aria-label',labels[doc.querySelector('#lang').value]||labels.en);
+ update();doc.querySelector('#lang').addEventListener('change',update);
+ const c=field.getContext('2d'),win=doc.defaultView;
+ const reduced=win.matchMedia('(prefers-reduced-motion: reduce)');
+ const tau=2*Math.PI;
+ let hover=0,last=-100,id;
+ function paint(ms){
+   if(!entry.isConnected||!gate.isConnected||!win.frameElement?.isConnected)return;
+   if(!reduced.matches)id=win.requestAnimationFrame(paint);
+   if(ms-last<33&&!reduced.matches)return;
+   last=ms;
+   const t=reduced.matches?0:ms*.001;
+   hover+=((entry.matches(':hover,:focus-visible')?1:0)-hover)*.12;
+   const r=208*(gate.clientWidth<760?.205:.19);
+   c.setTransform(1,0,0,1,208,208);c.clearRect(-208,-208,416,416);
+   c.globalCompositeOperation='lighter';
+   const glow=c.createRadialGradient(0,0,r*.78,0,0,r*2.6);
+   glow.addColorStop(0,'#ffb45100');glow.addColorStop(.16,'#ffb45152');glow.addColorStop(1,'#ffa53000');
+   c.fillStyle=glow;c.fillRect(-208,-208,416,416);
+   for(let i=0;i<950;i++){
+     const a=i*2.39996+t*(.34+.08*(i%4)),q=(i*.61803+t*.09)%1;
+     const f=Math.sin(q*Math.PI),z=Math.sin(a*3-t*.65+q*3);
+     const rad=r*(1.04+q*q*(1.4+.4*hover)+.13*z+.08*Math.sin(6*a+t)+.09*Math.sin(t*1.6));
+     const x=Math.cos(a)*rad,y=Math.sin(a)*rad;
+     const size=(i%17?1.4:3.1)*(.75+f*.6);
+     c.fillStyle=i%6?'#ffcc7d':'#fff5dc';c.globalAlpha=f*(.34+.22*Math.cos(4*a-t*2)+hover*.22);
+     c.fillRect(x,y,size,size);
+   }
+   c.globalAlpha=.68;c.strokeStyle='#ffeaba';c.lineWidth=1.6;
+   c.beginPath();c.arc(0,0,r*1.04,0,tau);c.stroke();
+   c.globalAlpha=1;
+ }
+ function restart(){win.cancelAnimationFrame(id);paint(performance.now())}
+ reduced.addEventListener('change',restart);restart();
+}
+
+
+ 
  const styles=doc.createElement('style');
- styles.textContent=portalCSS;doc.head.append(styles);
+ styles.textContent=portalCSS+`
+ body .foyer .chapters{display:none!important}
+ body .foyer .entry{overflow:visible!important;background:none!important;border:none!important;box-shadow:0 0 22px #ffad424d}
+ body .foyer .entry .orb-field{position:absolute;inset:-110%;width:320%;height:320%;max-width:none;pointer-events:none;mix-blend-mode:screen}
+ body .foyer[data-crossing] .entry{opacity:0;transition:opacity .6s}
+ `;doc.head.append(styles);
  const hit=e=>{
    if(e.target.closest('a,button,input,select,label,summary')||gate.dataset.crossing)return;
    strike(e.clientX/doc.documentElement.clientWidth);
@@ -523,7 +573,7 @@ function installPortal(doc){
  gate.addEventListener('click',hit);
 }
 
-import {createLens} from './lens-clean.mjs?v=20261218055825732';
+import {createLens} from './lens-clean.mjs?v=20261220013708942';
 const lensMode=true;
 let mounted=false;
 function mountLens(){

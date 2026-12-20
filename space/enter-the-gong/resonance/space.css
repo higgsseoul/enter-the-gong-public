@@ -192,3 +192,23 @@ body,body header,body header *,#stage,#stage *{-webkit-user-select:none;user-sel
 .ring-mode:has(#water-choice:not([hidden]):is([data-mode="4"],[data-mode="5"])) #stoneIndex{display:none}
 @media(max-height:530px){#water-choice:is([data-mode="4"],[data-mode="5"]){width:78vw;top:81%;gap:0}#water-choice .word{min-height:40px;font-size:13px}#water-choice[data-mode="4"] .word{gap:1px}}
 @media(prefers-reduced-motion:reduce){#water-choice *:after{animation:none!important}}
+
+#stoneIndex,#orbitUI [hidden],#orbitUI[hidden]{display:none!important}
+#orbitUI{position:absolute;z-index:4;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(90vw,460px);text-align:center;color:#fff0d6;text-shadow:0 1px 6px black;font:14px/1.4 Tide,serif;background:radial-gradient(ellipse,#09050988,transparent 73%)}
+#orbitUI button{display:inline-block;color:inherit;background:none;font:inherit;text-shadow:inherit;min-width:46px;min-height:44px;cursor:pointer;touch-action:manipulation;padding:0 8px}
+#orbitUI small{letter-spacing:.22em;color:#f3cf99;font:12px system-ui}
+#orbitUI .chapter{display:flex;align-items:center;justify-content:space-between;margin:0 3%;font-size:clamp(19px,3svh,30px);letter-spacing:.18em}
+#orbitUI .chapter button{letter-spacing:inherit}
+#orbitUI .chapter button:first-child,#orbitUI .chapter button:last-child{font:32px Georgia}
+#orbitUI .guide{font:12px system-ui;color:#ead8c4;margin:3px 0 12px}
+#orbitUI .more{border:1px solid #f5d4969c;border-radius:40px;padding:0 24px;background:#140e12a8}
+#orbitUI .toggle{display:block;margin:6px auto 0;color:#ffdfae;font:13px system-ui}
+#contents{display:grid;grid-template-columns:1fr 1fr;background:linear-gradient(transparent,#090609cc)}
+#contents button{text-align:left;padding:8px 5px;border-top:1px solid #ffdcaa42;font-size:16px;white-space:pre-wrap}
+#contents button[aria-current=true]{color:#ffcf85;border-color:#ffcf85}
+#contents span{display:block;white-space:normal;font:11px/1.4 system-ui;color:#dfc9ad}
+@media(max-height:670px){#orbitUI{bottom:2px}#orbitUI .guide{margin:0 0 3px}#orbitUI .toggle{margin:0}#contents button{padding:3px;font-size:14px}}
+@media(max-height:480px){#orbitUI{left:auto;right:3%;transform:none;width:45%;background:#0b07099c}#contents span{display:none}}
+#orbitUI button{-webkit-tap-highlight-color:transparent}
+#orbitUI button:focus-visible{outline:1px solid #ffe2ad;outline-offset:-2px}
+@media(max-height:670px){#orbitUI .toggle{margin:0 auto}}

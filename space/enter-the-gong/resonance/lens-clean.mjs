@@ -1,7 +1,7 @@
-import {pathFor,init,settings,remember,pageId} from '/routes.mjs?v=20261218055825732';
-import {waterChoices} from './water-options.mjs?v=20261218055825732';
-import {depthStudy} from './depth-clean.mjs?v=20261218055825732';
-import {orbitStones,drawBasalt,studyControls,animateSeal} from './celestial.mjs?v=20261218055825732';
+import {pathFor,init,settings,remember,pageId} from '/routes.mjs?v=20261220013708942';
+import {waterChoices} from './water-options.mjs?v=20261220013708942';
+import {depthStudy} from './depth-clean.mjs?v=20261220013708942';
+import {orbitStones,drawBasalt,studyControls,animateSeal} from './celestial.mjs?v=20261220013708942';
 const names={
  ko:['귀일','空','몸','울림','흔적','만남'],en:['RETURN TO ONE','VOID','BODY','RESONANCE','TRACES','ENCOUNTER'],
  ja:['帰一','空','身体','響き','痕跡','出会い'],'zh-Hans':['归一','空','身体','回响','痕迹','相遇'],
@@ -203,7 +203,7 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
  },true);
  const silk=[veil(3),veil(11),veil(7)],rock=basalt(),dust=corona();
  const fingers=new Map(),dist=()=>{const [a,b]=[...fingers.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
- let w,h,sky,back,H,boxes=[],turn=3,target=3,zoom=0,goal=0,reading=0,page='',routes,last=0,lang,gesture,dirty=true,amp=0;
+ let w,h,sky,back,H,boxes=[],turn=0,target=0,zoom=0,goal=0,reading=0,page='',routes,last=0,lang,gesture,dirty=true,amp=0;
  if(settings().get('view')==='stones')zoom=goal=1;
  const explored=new Set();
  const petals=Array(6).fill(0);
@@ -231,7 +231,7 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
    backToStones.onclick=()=>{goal=1;dirty=true;canvas.focus()};
  }
  const redrawChoices=waterChoices({stage,stones,names,wrap,
-   go:i=>{hit();visit(stones[i])},rotate:delta=>{target+=delta;dirty=true}});
+   go:i=>{hit();focusStone(i);visit(stones[i])},label:id=>book.pages[id]?.[language()]?.title,rotate:delta=>{target+=delta;dirty=true}});
  const buttons=stones.map((id,i)=>{
    const b=document.createElement('button');nav.append(b);
    b.onclick=()=>{if(goal<.7||wrap(target)!==i)focusStone(i);else visit(id)};
@@ -288,7 +288,7 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
      if(!r.ok)return;
      const data=await r.json();
      if(!data.pages||!Number.isSafeInteger(data.revision)||data.revision<=book.revision)return;
-     const old=book;book=data;
+     const old=book;book=data;dirty=true;
      if(page&&JSON.stringify(old.pages[page]?.[language()])!==JSON.stringify(book.pages[page]?.[language()]))display(page,true);
    }catch{}
  }
@@ -299,7 +299,7 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
    page=item?id:'';dirty=true;paper.hidden=!page;nav.hidden=!!page;
    tone(!page?-1:id==='performance'?1:id==='visit'?2:0);
    document.body.classList.toggle('reading',!!page);
-   if(!item){canvas.focus({preventScroll:true});return}
+   if(!item){stage.dispatchEvent(new Event('reset-index'));canvas.focus({preventScroll:true});return}
    const scroll=paper.scrollTop;
    if(!updating)syncText();
    const copy=book.pages[id]?.[l];
@@ -339,7 +339,7 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
      if(link.href==='https://guide.enterthegong.art/'){const el=line('a',link.label[l]);el.href=link.href;el.target='_blank';el.rel='noopener'}
    }
    const related={visit:['performance','contact'],performance:['visit'],artists:['process','lab','archive'],composition:['enter'],archive:['process','lab'],'return-to-one':['the-work','philosophy']};
-   for(const key of related[id]||[]){line('button',routes[key].title[l]+'  →').onclick=()=>visit(key)}
+   for(const key of related[id]||[]){line('button',(book.pages[key]?.[l]?.title||routes[key].title[l])+'  →').onclick=()=>visit(key)}
    line('button','↑  '+({ko:'구체로 돌아가기',en:'Back to the sphere',ja:'球体に戻る','zh-Hans':'返回球体',ru:'Назад к сфере'})[l]).onclick=close;
    paper.scrollTop=updating?scroll:0;if(!updating)paper.focus({preventScroll:true});
  }
@@ -349,7 +349,7 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
    display(settings().get('page'));
  }
  const firstCopy=syncText(true);
- fetch('/projects.json?v=20261218055825732').then(r=>r.json()).then(async data=>{
+ fetch('/projects.json?v=20261220013708942').then(r=>r.json()).then(async data=>{
    await Promise.race([firstCopy,new Promise(resolve=>setTimeout(resolve,900))]);
    routes=Object.fromEntries(data['enter-the-gong'].routes.map(r=>[r.id,r]));
    if(settings().has('page'))restore();
@@ -395,7 +395,7 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
  canvas.onpointercancel=()=>{gesture=null;fingers.clear()};
  canvas.onwheel=e=>{if(!page){e.preventDefault();goal=clamp(goal+e.deltaY*.005)}};
  addEventListener('keydown',e=>{
-   if(blocked()||e.target.closest('select,input,textarea,details')||e.altKey||e.metaKey||e.ctrlKey)return;
+   if(stage.dataset.index||blocked()||e.target.closest('select,input,textarea,details')||e.altKey||e.metaKey||e.ctrlKey)return;
    if(tour&&!page&&goal===0){
      if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();goal=1;dirty=true}
      return;
@@ -542,7 +542,7 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
      play.hidden=!motion.matches||!!page;
      if(!play.hidden&&dirty)play.textContent='▷ '+({ko:'자동 재생',en:'Play',ja:'自動再生','zh-Hans':'自动播放',ru:'Запустить'})[lang];
      // Allow the visitor to take control at any point during the orbit.
-     if(!resting||completed||motion.matches||ms<resumeAt||menu.getAttribute('aria-expanded')==='true')restSince=0;
+     if(stage.dataset.index||!resting||completed||motion.matches||ms<resumeAt||menu.getAttribute('aria-expanded')==='true')restSince=0;
      else if(explored.size<6){
        if(!restSince)restSince=ms;
        if(ms-restSince>(explored.size===1?6500:2100)){
@@ -550,7 +550,7 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
        }
      }
    }
-   if(tour&&!completed&&explored.size===6){
+   if(tour&&!stage.dataset.index&&!completed&&explored.size===6){
      settled=resting&&menu.getAttribute('aria-expanded')!=='true'?settled+dt:0;
      if(settled>1800&&!motion.matches){completed=true;goal=0;dirty=true}
    }
