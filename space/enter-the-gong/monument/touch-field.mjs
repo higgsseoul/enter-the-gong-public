@@ -1,5 +1,5 @@
-import { plates } from './touch/plates.mjs?v=20261220020827074';
-import { windPlate } from './touch/wind-plate.mjs?v=20261220020827074';
+import { plates } from './touch/plates.mjs?v=20261224065055635';
+import { windPlate } from './touch/wind-plate.mjs?v=20261224065055635';
 
 export function touchField() {
   const sources={};

@@ -1,5 +1,5 @@
-import {pathFor,init,settings,remember,pageId} from '/routes.mjs?v=20261220020827074';
-import {valid as validTune} from './tuning-contract.mjs?v=20261220020827074';
+import {pathFor,init,settings,remember,pageId} from '/routes.mjs?v=20261224065055635';
+import {valid as validTune} from './tuning-contract.mjs?v=20261224065055635';
 const vertex=`#version 300 es
 precision highp float;
 in vec3 pos;
@@ -148,11 +148,13 @@ const titles={
  ru:['Слои спирали','Небесные сферы','Проход пустоты','Объёмный лотос']
 };
 const scenes={
- ko:['혼돈','공백','연결','귀일','자동 재생'],en:['Chaos','Void','Connection','One','Auto'],
- ja:['混沌','空白','結び','帰一','自動再生'],'zh-Hans':['混沌','空白','连接','归一','自动播放'],
- ru:['Хаос','Пустота','Связь','Единство','Авто']
+ ko:['혼돈','공백','귀일','자동 재생'],en:['Chaos','Void','One','Auto'],
+ ja:['混沌','空白','帰一','自動再生'],'zh-Hans':['混沌','空白','归一','自动播放'],
+ ru:['Хаос','Пустота','Единство','Авто']
 };
-export function depthStudy(stage,canvas,language,motion,refresh,seal,halo,formation=()=>10){
+// Three acts. Poses 3 (gathering) and 4 (taegeuk) are one continuous third act.
+const VOID=2,VOID_SECONDS=14;
+export function depthStudy(stage,canvas,language,motion,refresh,seal,halo,formation=()=>10,stillness=()=>0){
  const param=settings().get('depth');
  const spiral=param==='spiral',tae=param==='taegeuk'||spiral,finale=tae&&settings().get('final')==='1';
  const fusion=param==='union'||tae,start=finale?4:fusion?1:Number(param);
@@ -192,7 +194,7 @@ export function depthStudy(stage,canvas,language,motion,refresh,seal,halo,format
  let merge=finale?1:0;
  if(finale)shape.splice(0,3,...poses[3]);
  const cfg={form:formation(),hold:17,fall:6,density:100,grain:100,flow:100,light:100};
- let tuning=false,particleTime=0;
+ let tuning=false,particleTime=0,flowTime=null,gathering=false;
 
  if(spiral&&!tuning&&location.hostname==='enterthegong.art'){
    let revision=-1;
@@ -211,16 +213,18 @@ export function depthStudy(stage,canvas,language,motion,refresh,seal,halo,format
  }
  const cycle=document.createElement('button');
  function setPhase(id){
-   mode=id;elapsed=0;automatic=false;update();refresh();
+   mode=fusion&&id===3&&motion.matches?4:id;gathering=fusion&&mode===3;
+   elapsed=0;automatic=false;update();refresh();
  }
  function update(){
    lang=language();const labels=fusion?(scenes[lang]||scenes.en):(titles[lang]||titles.en);
    if(fusion){
      buttons.forEach((b,i)=>b.textContent=labels[i]);
-     cycle.textContent=automatic?'Ⅱ':'▷';cycle.setAttribute('aria-label',labels[4]);cycle.setAttribute('aria-pressed',String(automatic));
+     cycle.textContent=automatic?'Ⅱ':'▷';cycle.setAttribute('aria-label',labels[3]);cycle.setAttribute('aria-pressed',String(automatic));
    }
-   title.textContent=labels[mode-1];
-   buttons.forEach((b,i)=>{b.setAttribute('aria-pressed',String(mode===i+1));b.setAttribute('aria-label',labels[i])});
+   const act=fusion?Math.min(mode,3):mode;
+   title.textContent=labels[act-1];
+   buttons.forEach((b,i)=>{b.setAttribute('aria-pressed',String(act===i+1));b.setAttribute('aria-label',labels[i])});
  }
  async function field(id){
    const res=await fetch(new URL('./depth/field-'+id+'.png',import.meta.url));
@@ -250,13 +254,13 @@ export function depthStudy(stage,canvas,language,motion,refresh,seal,halo,format
    gl=null;ready=5;canvas.dataset.depth=param;canvas.dataset.renderer='canvas';refresh();
  }
  if(fusion)buffer.addEventListener('webglcontextlost',useCanvas);
- const buttons=[1,2,3,4].map(id=>{
+ const buttons=(fusion?[1,2,3]:[1,2,3,4]).map(id=>{
    const b=document.createElement('button');b.textContent='0'+id;b.onclick=()=>fusion?setPhase(id):choose(id);panel.append(b);return b;
  });
  if(fusion){
    title.hidden=true;
    if(!motion.matches)panel.append(cycle);
-   cycle.onclick=()=>{automatic=!automatic;if(!spiral)elapsed=0;update();refresh()};
+   cycle.onclick=()=>{automatic=!automatic;gathering=false;if(!spiral)elapsed=0;update();refresh()};
    update();
    if(!gl)useCanvas();else Promise.all([field(3),field(4)]).then(([tunnel,flower])=>{
      for(const [attr,v] of [[attrib,tunnel],[second,flower]]){
@@ -305,24 +309,30 @@ export function depthStudy(stage,canvas,language,motion,refresh,seal,halo,format
    stop();
  },true);
  return {
+   get silent(){return fusion&&mode===VOID&&!panel.hidden},
    resume(){automatic=true;if(!cycle.isConnected)panel.append(cycle);update();refresh()},
    get collapse(){return collapse},
    update(page){panel.hidden=!!page;if(language()!==lang)update()},
-   render(g,x,y,r,time,amp,brightness,treble){
+   render(g,x,y,r,now,amp,brightness,treble){
      if(!ready)return;
+     // The void slows every drawn motion and leaves one faint point of light.
+     const still=fusion?stillness():0,alive=1-still,stir=1-.96*still;
+     flowTime=flowTime===null?now:flowTime+Math.min(.25,Math.max(0,now-(last||now)))*stir;
+     const time=fusion?flowTime:now;
+     amp*=alive;treble*=alive;brightness*=1-.9*still;
      if(fusion){
-       const dt=last?Math.min(.25,Math.max(0,time-last)):0;
-       if(tuning&&!motion.matches)particleTime+=dt*cfg.flow/100;
+       const dt=last?Math.min(.25,Math.max(0,now-last)):0;
+       if(tuning&&!motion.matches)particleTime+=dt*stir*cfg.flow/100;
        const duration=spiral?(tuning?cfg.form:formation()):30;
        const rate=spiral?30/duration:1;
-       if(!panel.hidden&&automatic&&!motion.matches){
+       if(!panel.hidden&&(automatic||gathering)&&!motion.matches){
          if(tuning&&mode===4){
            if(merge>=1)elapsed+=dt*(elapsed<17?17/cfg.hold:elapsed<23?6/cfg.fall:1);
-         }else elapsed+=dt*(mode===4?1:rate);
-         if(elapsed>=[7,8,10,spiral?26:12][mode-1]){mode=mode%4+1;elapsed=0;update()}
+         }else elapsed+=dt*(mode===4||mode===VOID?1:rate);
+         if(elapsed>=[7,VOID_SECONDS,10,spiral?26:12][mode-1]){mode=mode%4+1;gathering=false;elapsed=0;update()}
        }
        if(spiral){
-         if(!motion.matches&&!panel.hidden)clock+=dt*cfg.flow/100;
+         if(!motion.matches&&!panel.hidden)clock+=dt*stir*cfg.flow/100;
          const end=mode===4&&!motion.matches;
          collapse=end?smooth((elapsed-17)/6):motion.matches?0:Math.max(0,collapse-dt*rate/2.6);
          point=end?smooth((elapsed-21)/2)*(1-smooth((elapsed-23.4)/1.3)):0;
@@ -338,20 +348,20 @@ export function depthStudy(stage,canvas,language,motion,refresh,seal,halo,format
          if(spiral)canvas.dataset.formation=duration;
          canvas.dataset.taegeuk=merge.toFixed(2);
        }
-       canvas.dataset.phase=String(mode);
+       canvas.dataset.phase=String(mode);canvas.dataset.act=String(Math.min(mode,3));canvas.dataset.still=still.toFixed(2);
        canvas.dataset.bloom=shape[0].toFixed(2);
      }
      const dim=Math.min(1536,Math.ceil(3.4*r));
      if(buffer.width!==dim){buffer.width=buffer.height=dim;gl?.viewport(0,0,dim,dim)}
-     if(!motion.matches&&last&&time>hold&&!touches.size){
-       const dt=Math.min(.12,Math.max(0,time-last));
+     if(!motion.matches&&last&&now>hold&&!touches.size){
+       const dt=Math.min(.12,Math.max(0,now-last))*stir;
        if(!fusion)yaw+=Math.min(.08,dt)*.12;
        else if(!manualView){
          const desired=[.48,.09,-.68,0][mode-1]+.065*Math.sin(time*.33);
          yaw+=(desired-yaw)*(1-Math.exp(-dt*.74));
        }
      }
-     last=time;
+     last=now;
      const tilt=pitch+.22*(1-merge);
      g.save();g.globalCompositeOperation='lighter';
      if(gl){
@@ -425,14 +435,14 @@ export function depthStudy(stage,canvas,language,motion,refresh,seal,halo,format
            }
            g.lineTo(p[0],p[1]);
          }
-         g.globalAlpha=fusion?(1-.76*shape[1])*(1-merge):1;
+         g.globalAlpha=fusion?(1-.76*shape[1])*(1-merge)*(1-.94*still):1;
          g.strokeStyle=m?'#eda75948':'#ffdb969c';g.stroke();g.globalAlpha=1;
        }
        const [px,py,k,depth]=project(a+collapse*5,(.82+.055*merge)*(1-collapse),.155*sin(2*a+time*.35)*(1-merge));
 
-       seal(g,j,px,py,Math.max(6,r*.061*k),(1-collapse)*Math.min(1,.76+depth*.34)*(fusion?.28+.72*shape[2]:1));
+       seal(g,j,px,py,Math.max(6,r*.061*k),(1-collapse)*Math.min(1,.76+depth*.34)*(fusion?(.28+.72*shape[2])*(1-.75*still):1));
      }
-     g.globalAlpha=(1-merge)*(1-collapse);
+     g.globalAlpha=(1-merge)*(1-collapse)*(1-.96*still);
      for(let j=0;j<9;j++){
        g.beginPath();
        for(let n=0;n<=128;n++){

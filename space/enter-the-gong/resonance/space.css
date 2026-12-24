@@ -1,4 +1,7 @@
+@font-face{font-family:Hanja;src:url(/core/spatial/type/hanja.woff2)}
+:root{--han:Hanja,serif}:root:is(:lang(ja),:lang(zh-Hans)){--han:serif}
 @font-face{font-family:UI;src:url(/core/spatial/fonts/pretendard-variable.woff2);font-weight:100 900}
+@font-face{font-family:ser;src:url(/core/spatial/type/gowunbatang-rest.woff2);unicode-range:U+AC00-D7A3}
 @font-face{font-family:ser;src:url(/core/spatial/type/gowunbatang.woff2)}
 @font-face{font-family:roman;src:url(/core/spatial/type/cormorantgaramond.woff2)}
 *{box-sizing:border-box}body{margin:0;--gap:5vw;--gold:#efbc87;background:#0b0b0e;color:#f6eee1;font:15px UI,sans-serif;color-scheme:dark}
@@ -13,7 +16,7 @@ button:hover,a:hover,a:focus-visible,button:focus-visible{color:var(--gold)}
 small{color:var(--gold)}
 header nav,#tools{gap:clamp(15px,2.3vw,40px);font-size:13px}
 #list{padding:clamp(35px,7vh,84px) var(--gap)}
-h1,h2,h3{font-family:roman,ser,serif;font-weight:400;letter-spacing:-.04em;margin:0;text-wrap:balance}
+h1,h2,h3{font-family:roman,ser,var(--han);font-weight:400;letter-spacing:-.04em;margin:0;text-wrap:balance}
 h1{font-size:clamp(40px,5vw,80px);margin:8px 0}
 p{line-height:1.65;word-break:keep-all;color:#d3c8bc}
 #cards{display:grid;grid-template-columns:repeat(6,1fr);gap:34px 18px;margin-top:38px}
@@ -107,14 +110,15 @@ body,body header,body header *,#stage,#stage *{-webkit-user-select:none;user-sel
 #seaLens:focus-visible{outline:1px solid #deb481;outline-offset:-4px}
 .ring-mode #stage:before,.ring-mode #stage:after{display:none}
 
+@font-face{font-family:Tide;src:url(/core/spatial/type/gowunbatang-rest.woff2);unicode-range:U+AC00-D7A3}
 @font-face{font-family:Tide;src:url(/core/spatial/type/gowunbatang.woff2)}
 #stoneIndex[hidden],#waterText[hidden]{display:none!important}
-#waterText{position:absolute;z-index:2;inset:46% 0 0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:none;text-align:center;outline:none;color:#ffebd4;font:16px/1.9 Tide,serif;text-shadow:0 1px 8px #000;padding:9svh max(9vw,calc(50% - 260px)) 85px;word-break:keep-all;overflow-wrap:anywhere;background:linear-gradient(transparent,#06040891 24%,#06040852);mask-image:linear-gradient(transparent,black 13%);animation:surfaceIn 1.4s ease both}
-#waterText h1{font:normal clamp(22px,3.7svh,38px)/1.45 Tide,serif;letter-spacing:.28em;margin:0;text-indent:.28em}
+#waterText{position:absolute;z-index:2;inset:46% 0 0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:none;text-align:center;outline:none;color:#ffebd4;font:16px/1.9 Tide,var(--han);text-shadow:0 1px 8px #000;padding:9svh max(9vw,calc(50% - 260px)) 85px;word-break:keep-all;overflow-wrap:anywhere;background:linear-gradient(transparent,#06040891 24%,#06040852);mask-image:linear-gradient(transparent,black 13%);animation:surfaceIn 1.4s ease both}
+#waterText h1{font:normal clamp(22px,3.7svh,38px)/1.45 Tide,var(--han);letter-spacing:.28em;margin:0;text-indent:.28em}
 #waterText small{display:block;letter-spacing:.48em;font:10px/2.1 system-ui;letter-spacing:.48em;margin:6px 0 4svh;color:#f4cf9e}
-#waterText h2{font:normal 15px/1.6 Tide,serif;letter-spacing:.19em;margin:26px auto 6px;color:#ebc59b}
+#waterText h2{font:normal 15px/1.6 Tide,var(--han);letter-spacing:.19em;margin:26px auto 6px;color:#ebc59b}
 #waterText p{margin:0 auto 1em}
-#waterText button,#waterText a{display:block;margin:6px auto;min-height:44px;font:14px/1.7 Tide,serif;letter-spacing:.08em;color:#ffdaac}
+#waterText button,#waterText a{display:block;margin:6px auto;min-height:44px;font:14px/1.7 Tide,var(--han);letter-spacing:.08em;color:#ffdaac}
 .ring-mode #stage footer{z-index:3}
 @keyframes surfaceIn{0%,24%{opacity:0;transform:translateY(18px)}100%{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){#waterText{animation:none}}
@@ -140,23 +144,23 @@ body,body header,body header *,#stage,#stage *{-webkit-user-select:none;user-sel
 
 
 #study:not([hidden]){position:absolute;z-index:5;bottom:max(8px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center}
-#study output{position:absolute;bottom:100%;font:14px/1.8 Tide,serif;letter-spacing:.14em;white-space:nowrap;color:#ffe0af;text-shadow:0 1px 6px #080406}
+#study output{position:absolute;bottom:100%;font:14px/1.8 Tide,var(--han);letter-spacing:.14em;white-space:nowrap;color:#ffe0af;text-shadow:0 1px 6px #080406}
 #study button{width:clamp(44px,11vw,65px);height:44px;text-align:center;letter-spacing:.14em;color:#d1b79e;font:12px system-ui;touch-action:manipulation;background:none;-webkit-tap-highlight-color:transparent}
 #study button[aria-pressed=true]{text-shadow:0 0 10px #ffb266;color:#fff3d8;text-decoration:underline;text-underline-offset:7px}
 #stage:has(#study:not([hidden])) #stoneIndex{display:none}
-#backStones:not([hidden]){position:absolute;z-index:5;top:12%;right:5%;height:44px;color:#ffdbac;font:14px Tide,serif}
+#backStones:not([hidden]){position:absolute;z-index:5;top:12%;right:5%;height:44px;color:#ffdbac;font:14px Tide,var(--han)}
 @media(max-height:580px){#stage:has(#study) #water-choice{top:71%}#study output{display:none}}
 
 
 #study.fusion:not([hidden]){width:min(72vw,440px);justify-content:space-between}
-#study.fusion button{width:auto;min-width:44px;padding:0 3px;font:14px Tide,serif;white-space:nowrap}
+#study.fusion button{width:auto;min-width:44px;padding:0 3px;font:14px Tide,var(--han);white-space:nowrap}
 #study.fusion button[aria-pressed=true]{text-decoration:none}
-#study.fusion button:nth-of-type(-n+4)[aria-pressed=true]{text-decoration:underline;text-underline-offset:7px}
+#study.fusion button:nth-of-type(-n+3)[aria-pressed=true]{text-decoration:underline;text-underline-offset:7px}
 #study.fusion:is(:lang(en),:lang(ru)){width:min(79vw,470px);left:55%}
 #study.fusion:is(:lang(en),:lang(ru)) button{font:11px system-ui;min-width:32px}
 
 
-#startOrbit:not([hidden]){position:absolute;z-index:6;top:12%;left:5%;min-height:44px;padding:0 12px;font:14px Tide,serif;color:#ffdfad;background:#100b1059;border:1px solid #ffdfad59;border-radius:24px}
+#startOrbit:not([hidden]){position:absolute;z-index:6;top:12%;left:5%;min-height:44px;padding:0 12px;font:14px Tide,var(--han);color:#ffdfad;background:#100b1059;border:1px solid #ffdfad59;border-radius:24px}
 
 #waterText [data-photo] img{display:block;width:100%;height:auto;max-height:65svh;object-fit:contain;margin:1.4rem auto 2rem}
 
@@ -164,7 +168,7 @@ body,body header,body header *,#stage,#stage *{-webkit-user-select:none;user-sel
 
 #water-choice{position:absolute;z-index:2;top:78%;left:50%;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;max-width:94vw;color:#ffe1b9;text-align:center}
 #water-choice[hidden]{display:none}
-#water-choice button{position:relative;display:flex;justify-content:center;align-items:center;min-height:46px;min-width:44px;padding:0;background:transparent;color:inherit;cursor:pointer;font:normal clamp(17px,2.8svh,26px)/1.4 Tide,serif;letter-spacing:.25em;text-indent:.25em;text-shadow:0 1px 5px #0b0708,0 0 16px #ffa45960}
+#water-choice button{position:relative;display:flex;justify-content:center;align-items:center;min-height:46px;min-width:44px;padding:0;background:transparent;color:inherit;cursor:pointer;font:normal clamp(17px,2.8svh,26px)/1.4 Tide,var(--han);letter-spacing:.25em;text-indent:.25em;text-shadow:0 1px 5px #0b0708,0 0 16px #ffa45960}
 #water-choice button:focus-visible{outline:1px solid #ffe8c7;outline-offset:3px}
 #water-choice button:active{color:white;transform:scale(.96)}
 #water-choice:is(:lang(en),:lang(ru)) button{letter-spacing:.1em;font-size:14px}
@@ -194,7 +198,7 @@ body,body header,body header *,#stage,#stage *{-webkit-user-select:none;user-sel
 @media(prefers-reduced-motion:reduce){#water-choice *:after{animation:none!important}}
 
 #stoneIndex,#orbitUI [hidden],#orbitUI[hidden]{display:none!important}
-#orbitUI{position:absolute;z-index:4;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(90vw,460px);text-align:center;color:#fff0d6;text-shadow:0 1px 6px black;font:14px/1.4 Tide,serif;background:radial-gradient(ellipse,#09050988,transparent 73%)}
+#orbitUI{position:absolute;z-index:4;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(90vw,460px);text-align:center;color:#fff0d6;text-shadow:0 1px 6px black;font:14px/1.4 Tide,var(--han);background:radial-gradient(ellipse,#09050988,transparent 73%)}
 #orbitUI button{display:inline-block;color:inherit;background:none;font:inherit;text-shadow:inherit;min-width:46px;min-height:44px;cursor:pointer;touch-action:manipulation;padding:0 8px}
 #orbitUI small{letter-spacing:.22em;color:#f3cf99;font:12px system-ui}
 #orbitUI .chapter{display:flex;align-items:center;justify-content:space-between;margin:0 3%;font-size:clamp(19px,3svh,30px);letter-spacing:.18em}

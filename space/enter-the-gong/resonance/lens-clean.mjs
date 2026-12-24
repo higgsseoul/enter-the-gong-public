@@ -1,7 +1,7 @@
-import {pathFor,init,settings,remember,pageId} from '/routes.mjs?v=20261220020827074';
-import {waterChoices} from './water-options.mjs?v=20261220020827074';
-import {depthStudy} from './depth-clean.mjs?v=20261220020827074';
-import {orbitStones,drawBasalt,studyControls,animateSeal} from './celestial.mjs?v=20261220020827074';
+import {pathFor,init,settings,remember,pageId} from '/routes.mjs?v=20261224065055635';
+import {waterChoices} from './water-options.mjs?v=20261224065055635';
+import {depthStudy} from './depth-clean.mjs?v=20261224065055635';
+import {orbitStones,drawBasalt,studyControls,animateSeal} from './celestial.mjs?v=20261224065055635';
 const names={
  ko:['귀일','空','몸','울림','흔적','만남'],en:['RETURN TO ONE','VOID','BODY','RESONANCE','TRACES','ENCOUNTER'],
  ja:['帰一','空','身体','響き','痕跡','出会い'],'zh-Hans':['归一','空','身体','回响','痕迹','相遇'],
@@ -185,7 +185,7 @@ function basalt(){
  }
  return c.canvas;
 }
-export function createLens({stage,language,blocked,hit,motion,surface,signal,shimmer,stones,tone,links,formation}){
+export function createLens({stage,language,blocked,hit,motion,surface,signal,shimmer,stones,tone,links,formation,hush=()=>{}}){
  const g=layer(1,1),canvas=g.canvas,nav=document.createElement('nav'),paper=document.createElement('article');
  canvas.id='seaLens';canvas.tabIndex=0;nav.id='stoneIndex';paper.id='waterText';paper.hidden=true;paper.tabIndex=-1;
  stage.prepend(canvas);stage.append(nav,paper);
@@ -203,7 +203,7 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
  },true);
  const silk=[veil(3),veil(11),veil(7)],rock=basalt(),dust=corona();
  const fingers=new Map(),dist=()=>{const [a,b]=[...fingers.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
- let w,h,sky,back,H,boxes=[],turn=0,target=0,zoom=0,goal=0,reading=0,page='',routes,last=0,lang,gesture,dirty=true,amp=0;
+ let w,h,sky,back,H,boxes=[],turn=0,target=0,zoom=0,goal=0,reading=0,page='',routes,last=0,lang,gesture,dirty=true,amp=0,still=0,flowMs=null,paintedMs=0;
  if(settings().get('view')==='stones')zoom=goal=1;
  const explored=new Set();
  const petals=Array(6).fill(0);
@@ -211,7 +211,7 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
  const preference=motion;
  let optedIn=false;
  motion={get matches(){return preference.matches&&!optedIn}};
- const volume=depthStudy(stage,canvas,language,motion,()=>{dirty=true},seal,halo,formation);
+ const volume=depthStudy(stage,canvas,language,motion,()=>{dirty=true},seal,halo,formation,()=>still);
  const study=volume||studyControls(stage,language,()=>{dirty=true});
  const tour=volume&&zoom===1&&settings().get('depth')==='spiral';
  const preview=!tour&&(!!study||settings().get('mandala')==='preview');
@@ -360,7 +360,7 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
    if(id!=='visit'&&id!=='performance')for(const p of item.body[l].slice(0,brief?1:undefined))line('p',p);
    const items=[...(item.items||[])];
    if(id==='visit')items.sort((a,b)=>Number(a.key==='venue-duration')-Number(b.key==='venue-duration'));
-   if(id!=='artists')items.slice(0,id==='composition'?4:undefined).forEach((row,i)=>{
+   if(id!=='artists')items.slice(0,id==='composition'?3:undefined).forEach((row,i)=>{
      line('h2',row.title[l]);if(id==='enter'||id==='composition')photo(id+'-'+i);line('p',row.text[l]);
    });
    }
@@ -378,7 +378,7 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
    display(settings().get('page'));
  }
  const firstCopy=syncText(true);
- fetch('/projects.json?v=20261220020827074').then(r=>r.json()).then(async data=>{
+ fetch('/projects.json?v=20261224065055635').then(r=>r.json()).then(async data=>{
    await Promise.race([firstCopy,new Promise(resolve=>setTimeout(resolve,900))]);
    routes=Object.fromEntries(data['enter-the-gong'].routes.map(r=>[r.id,r]));
    if(settings().has('page'))restore();
@@ -444,8 +444,10 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
    H=Math.floor(h*mix(.68-.055*z,.47,v));
    const x=w/2,y=h*mix(.416+.017*z,.252,v);
    const r=Math.min(u*mix(.366-.19*z,.202,v),(H-y)*.83,(y-h*.083)*.93);
-   const [mist,bright,flow]=surface();
-   const t=ms*.00015*flow;
+   const [mist,light,flow]=surface(),bright=light*(1-.82*still);
+   // Clouds and water share the stillness of the void instead of jumping to a stop.
+   flowMs=flowMs===null?ms:flowMs+Math.max(0,Math.min(250,ms-paintedMs))*(1-.96*still);paintedMs=ms;
+   const t=(ms?flowMs:0)*.00015*flow;
    g.drawImage(sky,-w*(.25+.24*Math.sin(phi)),0,sky.width,H);
    g.fillStyle='#10080f70';g.fillRect(0,0,w,H);
    g.globalCompositeOperation='lighter';
@@ -485,7 +487,7 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
    g.restore();g.globalCompositeOperation='source-over';
    boxes=[];
    if(tour&&z>.5)mandala(g,x,y,r,0,amp,petals,(1-v)*z);
-   else if(volume)volume.render(g,x,y,r,ms*.001,amp,bright,motion.matches?0:shimmer()*surface()[3]);
+   else if(volume)volume.render(g,x,y,r,ms*.001,amp,light,motion.matches?0:shimmer()*surface()[3]);
    else if(study)animateSeal(g,x,y,r,study.mode,ms*.001,amp,1-v,seal,halo);
    else{
      if(union<1)mandala(g,x,y,r,0,amp,petals,(1-v)*z*(1-union));
@@ -573,6 +575,9 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
      }else zoom=step(zoom,goal,.004);
    }
    reading=step(reading,page?1:0,.0038);
+   const quiet=volume?.silent&&!page&&goal===0&&zoom<.5?1:0,before=still;
+   still=step(still,quiet,quiet?.0013:.0018);
+   if(still!==before)hush(still);
    const resting=!page&&zoom>.95&&Math.abs(turn-target)<.012&&!fingers.size;
    if(resting)explored.add(wrap(turn));
    if(tour){
@@ -610,7 +615,7 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
      canvas.dataset.pillar=wrap(turn);canvas.dataset.turn=turn.toFixed(3);canvas.dataset.zoom=zoom.toFixed(2);
    }
    const level=motion.matches?0:Math.min(1.4,signal()*surface()[3]);
-   amp=motion.matches?0:mix(amp,level,1-Math.exp(-dt/(level>amp?115:720)));
+   amp=motion.matches?0:mix(amp,level*(1-still),1-Math.exp(-dt/(level>amp?115:720)));
    paint(motion.matches?0:ms);dirty=false;
  }
  resize();addEventListener('resize',resize);requestAnimationFrame(tick);

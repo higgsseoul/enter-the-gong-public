@@ -1,8 +1,8 @@
-import {pathFor,init,settings,remember,pageId} from '/routes.mjs?v=20261220020827074';
-import {gatewayLight} from '../monument/gateway-light.mjs?v=20261220020827074';
-import {naturalField} from '../monument/natural-field.mjs?v=20261220020827074';
-import {weather} from '../monument/public-program.mjs?v=20261220020827074';
-import {defaultEffects,validEffects} from '../monument/effects-settings.mjs?v=20261220020827074';
+import {pathFor,init,settings,remember,pageId} from '/routes.mjs?v=20261224065055635';
+import {gatewayLight} from '../monument/gateway-light.mjs?v=20261224065055635';
+import {naturalField} from '../monument/natural-field.mjs?v=20261224065055635';
+import {weather} from '../monument/public-program.mjs?v=20261224065055635';
+import {defaultEffects,validEffects} from '../monument/effects-settings.mjs?v=20261224065055635';
 const groups=[
  ['return-to-one','the-work','philosophy'],
  ['enter','composition'],
@@ -10,11 +10,11 @@ const groups=[
  ['performance','visit','contact']
 ];
 const words={
- ko:['작품','네 장면','사람과 기록','공연·관람','귀일','프로젝트 소개','장면 체험','움직임 멈춤','움직임 재생','메인으로'],
- en:['Work','Four scenes','People & archive','Visit & tickets','Return to One','Project','Explore scenes','Pause motion','Play motion','Home'],
- 'zh-Hans':['作品','四个场景','团队与记录','演出与观演','归一','项目介绍','场景体验','暂停动态效果','播放动态效果','首页'],
- ja:['作品','四つの場面','人と記録','公演・観覧','帰一','プロジェクト','場面を体験','動きを停止','動きを再生','ホーム'],
- ru:['Работа','Четыре сцены','Люди и архив','Спектакль и визит','Возвращение к единому','О проекте','Обзор сцен','Пауза','Продолжить','На главную']
+ ko:['작품','3막','사람과 기록','공연·관람','귀일','프로젝트 소개','장면 체험','움직임 멈춤','움직임 재생','메인으로'],
+ en:['Work','Three acts','People & archive','Visit & tickets','Return to One','Project','Explore scenes','Pause motion','Play motion','Home'],
+ 'zh-Hans':['作品','三幕','团队与记录','演出与观演','归一','项目介绍','场景体验','暂停动态效果','播放动态效果','首页'],
+ ja:['作品','三幕','人と記録','公演・観覧','帰一','プロジェクト','場面を体験','動きを停止','動きを再生','ホーム'],
+ ru:['Работа','Три акта','Люди и архив','Спектакль и визит','Возвращение к единому','О проекте','Обзор сцен','Пауза','Продолжить','На главную']
 };
 const node=(tag,cls,text)=>{
  const el=document.createElement(tag);el.className=cls;
@@ -76,10 +76,10 @@ if(!root){
  for(const target of document.querySelectorAll('#lang,#language'))target.addEventListener('change',()=>queueMicrotask(refresh));
  window.addEventListener('popstate',()=>queueMicrotask(refresh));
 }else if(window===window.parent){
- import('../resonance/pages.mjs?v=20261220020827074');
- const project=(await fetch('/projects.json?v=20261220020827074').then(r=>r.json()))['enter-the-gong'];
+ import('../resonance/pages.mjs?v=20261224065055635');
+ const project=(await fetch('/projects.json?v=20261224065055635').then(r=>r.json()))['enter-the-gong'];
  const routes=Object.fromEntries(project.routes.map(r=>[r.id,r]));
- const legacy=[...document.querySelectorAll('link[rel=stylesheet]')].filter(l=>!l.href.endsWith('/navigation/menu.css?v=20261220020827074'));
+ const legacy=[...document.querySelectorAll('link[rel=stylesheet]')].filter(l=>!l.href.endsWith('/navigation/menu.css?v=20261224065055635'));
  const panorama=node('div','sand-sky');
  const image=node('img','landscape');image.alt='';image.src='/space/enter-the-gong/monument/basalt-gate-sunset.webp';
  const canvas=node('canvas','dust');canvas.setAttribute('aria-hidden','true');
@@ -102,7 +102,7 @@ if(!root){
    if(!light){
      light=gatewayLight(panorama,naturalField(weather,settings),settings);
      pause.remove();
-     fetch('/space/enter-the-gong/monument/effects-settings.json?v=20261220020827074').then(r=>r.json()).then(record=>{
+     fetch('/space/enter-the-gong/monument/effects-settings.json?v=20261224065055635').then(r=>r.json()).then(record=>{
        if(validEffects(record.settings)){Object.assign(settings,record.settings);light.refresh()}
      }).catch(()=>{});
    }
