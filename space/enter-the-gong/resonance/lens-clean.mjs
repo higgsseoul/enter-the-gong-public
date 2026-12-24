@@ -1,7 +1,8 @@
-import {pathFor,init,settings,remember,pageId} from '/routes.mjs?v=20261224065055635';
-import {waterChoices} from './water-options.mjs?v=20261224065055635';
-import {depthStudy} from './depth-clean.mjs?v=20261224065055635';
-import {orbitStones,drawBasalt,studyControls,animateSeal} from './celestial.mjs?v=20261224065055635';
+import {rooms,words} from '../../../lab/room/words.mjs?v=20261224180130138';
+import {pathFor,init,settings,remember,pageId} from '/routes.mjs?v=20261224180130138';
+import {waterChoices} from './water-options.mjs?v=20261224180130138';
+import {depthStudy} from './depth-clean.mjs?v=20261224180130138';
+import {orbitStones,drawBasalt,studyControls,animateSeal} from './celestial.mjs?v=20261224180130138';
 const names={
  ko:['귀일','空','몸','울림','흔적','만남'],en:['RETURN TO ONE','VOID','BODY','RESONANCE','TRACES','ENCOUNTER'],
  ja:['帰一','空','身体','響き','痕跡','出会い'],'zh-Hans':['归一','空','身体','回响','痕迹','相遇'],
@@ -204,6 +205,7 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
  const silk=[veil(3),veil(11),veil(7)],rock=basalt(),dust=corona();
  const fingers=new Map(),dist=()=>{const [a,b]=[...fingers.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
  let w,h,sky,back,H,boxes=[],turn=0,target=0,zoom=0,goal=0,reading=0,page='',routes,last=0,lang,gesture,dirty=true,amp=0,still=0,flowMs=null,paintedMs=0;
+ addEventListener('gong:enter',()=>{if(!page){goal=zoom=0;completed=true;dirty=true}});
  if(settings().get('view')==='stones')zoom=goal=1;
  const explored=new Set();
  const petals=Array(6).fill(0);
@@ -216,7 +218,7 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
  const tour=volume&&zoom===1&&settings().get('depth')==='spiral';
  const preview=!tour&&(!!study||settings().get('mandala')==='preview');
  const backToStones=document.createElement('button');
- let retreat=null;let completed=false,settled=0,restSince=0,resumeAt=0;
+ let retreat=null;let completed=false,restSince=0,resumeAt=document.querySelector('body>iframe')?performance.now()+1900:0; // wait for the gate to fade
  const play=document.createElement('button');
  if(tour){
    play.id='startOrbit';play.hidden=true;stage.append(play);
@@ -233,7 +235,7 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
      if(page||goal!==0||retreat)return;
      target=Math.round(turn);
      retreat={from:zoom,elapsed:0};
-     goal=1;dirty=true;restSince=0;settled=0;
+     goal=1;dirty=true;restSince=0;
      resumeAt=performance.now()+14000;
      backToStones.hidden=true;
      canvas.focus({preventScroll:true});
@@ -367,6 +369,7 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
    for(const link of item.links||[]){
      if(link.href==='https://guide.enterthegong.art/'){const el=line('a',link.label[l]);el.href=link.href;el.target='_blank';el.rel='noopener'}
    }
+   if(id==='lab')for(const key of rooms){const el=line('a',(words[l]??words.ko)[key].ask+'  →');el.href='/lab/room/#'+key}
    const related={visit:['performance','contact'],performance:['visit'],artists:['process','lab','archive'],composition:['enter'],archive:['process','lab'],'return-to-one':['the-work','philosophy']};
    for(const key of related[id]||[]){line('button',(book.pages[key]?.[l]?.title||routes[key].title[l])+'  →').onclick=()=>visit(key)}
    line('button','↑  '+({ko:'구체로 돌아가기',en:'Back to the sphere',ja:'球体に戻る','zh-Hans':'返回球体',ru:'Назад к сфере'})[l]).onclick=close;
@@ -378,7 +381,7 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
    display(settings().get('page'));
  }
  const firstCopy=syncText(true);
- fetch('/projects.json?v=20261224065055635').then(r=>r.json()).then(async data=>{
+ fetch('/projects.json?v=20261224180130138').then(r=>r.json()).then(async data=>{
    await Promise.race([firstCopy,new Promise(resolve=>setTimeout(resolve,900))]);
    routes=Object.fromEntries(data['enter-the-gong'].routes.map(r=>[r.id,r]));
    if(settings().has('page'))restore();
@@ -473,7 +476,8 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
    g.strokeStyle='#e49b6166';g.lineWidth=.8;g.stroke();
    g.globalCompositeOperation='lighter';
    halo(g,x,y+r,.19*r,'#ffae5891',.7);
-   cloud(0,.91,.09+.18*Math.sin(phi+t),4.2);cloud(1,.38,.16*Math.cos(phi+t),3.45);
+   const clear=1-.85*(volume?.figure||0); // keep the veil off the finished figure
+   cloud(0,.91*clear,.09+.18*Math.sin(phi+t),4.2);cloud(1,.38*clear,.16*Math.cos(phi+t),3.45);
    g.save();g.translate(x,y);g.rotate(-.52+5*(1-spreadScale));
    g.scale(spreadScale,spreadScale);
    g.fillStyle='#ffc581';
@@ -579,22 +583,19 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
    still=step(still,quiet,quiet?.0013:.0018);
    if(still!==before)hush(still);
    const resting=!page&&zoom>.95&&Math.abs(turn-target)<.012&&!fingers.size;
-   if(resting)explored.add(wrap(turn));
+   if(resting&&(!tour||completed||motion.matches))explored.add(wrap(turn));
    if(tour){
      play.hidden=!motion.matches||!!page;
      if(!play.hidden&&dirty)play.textContent='▷ '+({ko:'자동 재생',en:'Play',ja:'自動再生','zh-Hans':'自动播放',ru:'Запустить'})[lang];
      // Allow the visitor to take control at any point during the orbit.
      if(stage.dataset.index||!resting||completed||motion.matches||ms<resumeAt||menu.getAttribute('aria-expanded')==='true')restSince=0;
-     else if(explored.size<6){
+     else{
+       // The six seals open one after another, then the sphere draws the visitor in by itself.
        if(!restSince)restSince=ms;
-       if(ms-restSince>(explored.size===1?6500:2100)){
-         target++;restSince=0;dirty=true;
-       }
+       const waited=ms-restSince,first=wrap(turn);
+       for(let i=0;i<6;i++)if(waited>500+i*380&&!explored.has((first+i)%6)){explored.add((first+i)%6);dirty=true}
+       if(waited>3500){completed=true;goal=0;dirty=true}
      }
-   }
-   if(tour&&!stage.dataset.index&&!completed&&explored.size===6){
-     settled=resting&&menu.getAttribute('aria-expanded')!=='true'?settled+dt:0;
-     if(settled>1800&&!motion.matches){completed=true;goal=0;dirty=true}
    }
    for(let i=0;i<6;i++)petals[i]=step(petals[i],preview||explored.has(i)?1:0,.004);
    union=step(union,preview||explored.size===6?1:0,.00165);

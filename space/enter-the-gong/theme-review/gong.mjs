@@ -1,6 +1,10 @@
+import {look,watchLook} from '../resonance/look.mjs?v=20261224180130138';
 const audioURL=new URL('./audio/giant-gong-long.mp3',import.meta.url);
 const strikeRates=[.977,1.013,.963,1.027,.990,1.005];
 const voiceLimit=7;
+// The score carries this same recording at this speed, which puts its body on G. At -12 the gong sits an octave below it.
+export const scoreKey=.9025;
+const grit=Float32Array.from({length:1025},(_,i)=>Math.tanh((i/512-1)*7));
 export const gongDefaults=Object.freeze({weight:.5,pitch:0,tail:10.5,space:.5});
 export const deepGong=Object.freeze({weight:.94,pitch:-8});
 const pitchRatio=semitones=>2**(semitones/12);
@@ -58,7 +62,32 @@ export function createGongMix(context,buffer,initial=gongDefaults) {
   master.gain.value=.77;
   const limiter=peakLimiter(context);
   master.connect(limiter);
-  limiter.connect(context.destination);
+  const output=context.createGain();output.gain.value=look.volume/100; // moves with the score
+  let still=0;
+  const settle=()=>output.gain.setTargetAtTime(look.volume/100*(1-.97*still),context.currentTime,.08);
+  watchLook(settle);
+  const quiet=value=>{still=value;settle()}; // the void also takes the ringing that is left
+  limiter.connect(output).connect(context.destination);
+  const ear=context.createAnalyser();ear.fftSize=1024;limiter.connect(ear);
+  const heard=new Float32Array(ear.fftSize);
+  function level(){
+    ear.getFloatTimeDomainData(heard);
+    let power=0;for(const v of heard)power+=v*v;
+    return Math.min(1,Math.sqrt(power/heard.length)*3.2);
+  }
+  // Close to the gong its slow beating partials can be heard, high enough for a phone speaker.
+  let humming,partials=[];
+  function hum(amount){
+    if(!humming){
+      if(amount<.01)return;
+      humming=context.createGain();humming.gain.value=0;humming.connect(dynamics);
+      for(const [hz,share] of [[98,.3],[146.8,.25],[195.5,.3],[197.1,.22],[293.7,.12],[392,.06]]){
+        const osc=context.createOscillator(),part=context.createGain();
+        osc.frequency.value=hz;part.gain.value=share;osc.connect(part).connect(humming);osc.start();partials.push(osc);
+      }
+    }
+    humming.gain.setTargetAtTime(Math.max(0,Math.min(1,amount))*.16,context.currentTime,.45);
+  }
   const dynamics=context.createDynamicsCompressor();
   dynamics.threshold.value=-17;
   dynamics.ratio.value=4.5;
@@ -100,8 +129,8 @@ export function createGongMix(context,buffer,initial=gongDefaults) {
   const voices=[];
 
   function shapeTail(voice,at) {
-    const stop=voice.started+settings.tail;
-    const length=settings.tail>16?settings.tail*.44:Math.min(settings.tail*.36,1.40);
+    const tail=voice.tail??settings.tail,stop=voice.started+tail;
+    const length=tail>16?tail*.44:Math.min(tail*.36,1.40);
     const begin=stop-length;
     const now=Math.max(at,voice.started);
     const control=voice.decay.gain;
@@ -139,7 +168,7 @@ export function createGongMix(context,buffer,initial=gongDefaults) {
     if(old.tail!==settings.tail) for(const voice of voices) shapeTail(voice,now);
   }
 
-  function hit(position=.5,at=context.currentTime+.010) {
+  function hit(position=.5,at=context.currentTime+.010,{power=1,rate=1,hz=0,short=false,rough=false,clear=false}={}) {
     if(at-last<.105) return false;
     last=at;
     if(voices.length>=voiceLimit) {
@@ -151,13 +180,27 @@ export function createGongMix(context,buffer,initial=gongDefaults) {
     }
     const tone=context.createBufferSource();
     tone.buffer=buffer;
-    const baseRate=strikeRates[strike++%strikeRates.length];
+    const drift=strikeRates[strike++%strikeRates.length];
+    const baseRate=(initial.key?initial.key*(1+(drift-1)*.06):drift)*rate;
     tone.playbackRate.value=baseRate*pitchRatio(settings.pitch);
     const volume=context.createGain();
     const audible=voices.filter(voice=>at<voice.started+settings.tail+.09).length;
     volume.gain.setValueAtTime(.0001,at);
-    volume.gain.linearRampToValueAtTime(.76/Math.sqrt(1+audible*.27),at+.012);
-    tone.connect(volume);
+    volume.gain.linearRampToValueAtTime(power*.76/Math.sqrt(1+audible*.27),at+(rough?.004:short?.09:.012));
+    if(rough)volume.gain.setTargetAtTime(.0001,at+.05,short?.16:.42);
+    if(rough){
+      // Chaos: two gongs a semitone apart, overdriven, and choked before they can settle.
+      const clash=context.createBufferSource(),drive=context.createWaveShaper(),push=context.createGain(),band=context.createBiquadFilter();
+      clash.buffer=buffer;clash.playbackRate.value=tone.playbackRate.value*1.0595;
+      push.gain.value=2.4;drive.curve=grit;drive.oversample='2x';
+      band.type='bandpass';band.frequency.value=hz||620;band.Q.value=.45;
+      tone.connect(push);clash.connect(push);push.connect(drive).connect(band).connect(volume);
+      clash.start(at);clash.stop(at+2.2);
+    }else if(hz){
+      // Struck near the centre the gong is dark, near the rim it is bright.
+      const touch=context.createBiquadFilter();touch.type='lowpass';touch.Q.value=.4;touch.frequency.value=hz;
+      tone.connect(touch).connect(volume);
+    }else tone.connect(volume);
     const decay=context.createGain();
     volume.connect(decay);
     const pan=context.createStereoPanner?.();
@@ -166,10 +209,13 @@ export function createGongMix(context,buffer,initial=gongDefaults) {
       pan.pan.value=Math.min(.72,Math.max(-.72,(position-.5)*1.33));
       decay.connect(pan);
     }
-    outlet.connect(weight);
+    if(rough){
+      const near=context.createGain(),room=context.createGain();near.gain.value=.85;room.gain.value=.05;
+      outlet.connect(near).connect(dynamics);outlet.connect(room).connect(hall);
+    }else outlet.connect(weight);
     const modes=[];
     // Modal bloom under the recorded strike. Keep the same detuning as the sample.
-    if(initial.sustain){
+    if(initial.sustain&&!short&&!rough){
       for(const [hz,level,seconds] of [[54.3,.057,20],[80.7,.048,18],[106.4,.054,17],[107.01,.019,14],[175.8,.034,13],[227.6,.018,11]]){
         const osc=context.createOscillator(),env=context.createGain();
         osc.frequency.value=hz*tone.playbackRate.value;
@@ -181,7 +227,19 @@ export function createGongMix(context,buffer,initial=gongDefaults) {
         modes.push([osc,hz]);
       }
     }
-    const voice={source:tone,volume,decay,started:at,baseRate,modes};
+    if(clear){
+      // Return: the pure notes of the score, G and D, bloom out of the strike and stay.
+      for(const [note,level,seconds] of [[196,.05,9],[196.7,.03,9],[293.7,.032,7],[392,.022,6],[587.3,.009,4.5]]){
+        const osc=context.createOscillator(),env=context.createGain();
+        osc.frequency.value=note*(rate>1.2?1.5:1);
+        env.gain.setValueAtTime(0,at);
+        env.gain.linearRampToValueAtTime(level*power,at+.5);
+        env.gain.setTargetAtTime(0,at+.5,seconds/2);
+        osc.connect(env).connect(pan??decay);osc.start(at);osc.stop(at+seconds*3.2);
+        osc.onended=()=>osc.disconnect();
+      }
+    }
+    const voice={source:tone,volume,decay,started:at,baseRate,modes,tail:rough?2.4:short?3.2:undefined};
     voices.push(voice);
     shapeTail(voice,at);
     (modes[0]?.[0]??tone).onended=()=>{
@@ -193,15 +251,17 @@ export function createGongMix(context,buffer,initial=gongDefaults) {
       decay.disconnect();
       pan?.disconnect();
     };
-    tone.start(at);
+    tone.start(at);if(rough)tone.stop(at+2.6);
     return true;
   }
   function mute() {
     const now=context.currentTime;
     master.gain.cancelScheduledValues(now);
     master.gain.setTargetAtTime(0,now,.025);
+    for(const osc of partials)osc.stop(now+.3);partials=[];
+    setTimeout(()=>output.disconnect(),400);
   }
-  return {hit,mute,adjust};
+  return {hit,mute,adjust,hum,level,quiet};
 }
 
 export function mountGong(stage,initial={}) {

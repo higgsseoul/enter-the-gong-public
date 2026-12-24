@@ -1,5 +1,8 @@
-import {pathFor,init,settings,remember,pageId} from '/routes.mjs?v=20261224065055635';
-import {valid as validTune} from './tuning-contract.mjs?v=20261224065055635';
+import {pathFor,init,settings,remember,pageId} from '/routes.mjs?v=20261224180130138';
+import {createTaegeuk,onDisc} from './taegeuk.mjs?v=20261224180130138';
+import {gongVoice} from './touch-sound.mjs?v=20261224180130138';
+import {look,setLook,validLook,watchLook} from './look.mjs?v=20261224180130138';
+import {valid as validTune} from './tuning-contract.mjs?v=20261224180130138';
 const vertex=`#version 300 es
 precision highp float;
 in vec3 pos;
@@ -10,6 +13,7 @@ uniform vec4 camera;
 uniform vec4 pulse;
 uniform float size;
 uniform float density;
+uniform vec4 burst[8]; // touches on the screen of the sphere: x, y, reach, strength
 out vec3 tint;
 out float intensity;
 mat2 rot(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
@@ -103,10 +107,20 @@ void main(){
  p.yz=rot(camera.y)*p.yz;
  float eye=camera.z-p.z;
  float perspective=3.4/max(.25,eye);
- gl_Position=vec4(p.xy*perspective*.59,-p.z*.55,1.);
+ // Touched grains fly from the finger, each its own way, and drift back.
+ vec2 seen=p.xy*perspective,flung=vec2(0.);float stir=0.;
+ for(int i=0;i<8;i++){
+   vec4 b=burst[i];if(b.w<=0.)continue;
+   vec2 e=seen-b.xy;float d2=dot(e,e),pull=b.w*exp(-d2/(b.z*b.z)),own=s*6.2831853+n*.618;
+   vec2 out1=e/sqrt(d2+.0025);
+   flung+=pull*(out1*(.22+.5*s)+vec2(-out1.y,out1.x)*.2*sin(own)+.17*vec2(cos(own),sin(own)));
+   stir+=pull;
+ }
+ seen+=flung;stir=min(1.,stir*1.5);
+ gl_Position=vec4(seen*.59,-p.z*.55,1.);
  float glint=pow(s,7.);
  float front=smoothstep(-.8,.9,p.z);
- gl_PointSize=clamp((.61+1.28*glint)*size*perspective,1.,7.);
+ gl_PointSize=clamp((.61+1.28*glint)*size*perspective*(1.+.7*stir),1.,9.);
  tint=mix(vec3(.48,.48,.67),vec3(1.,.55,.22),front);
  tint=mix(tint,vec3(1.,.91,.73),glint*.78);
  float spark=pow(max(0.,cos(18.*r+2.*a+3.*t)),12.);
@@ -128,6 +142,8 @@ void main(){
    intensity*=pow(max(0.,1.-fall),1.55);
    tint=mix(tint,vec3(1.,.79,.53),fall*fall);
  }
+ tint=mix(tint,mix(vec3(1.,.62,.27),vec3(1.,.93,.78),glint),.85*stir);
+ intensity*=1.+3.4*stir;
  if(eye<.3)intensity=0.;
 }`;
 const fragment=`#version 300 es
@@ -179,25 +195,51 @@ export function depthStudy(stage,canvas,language,motion,refresh,seal,halo,format
  if(!gl&&!fusion){panel.remove();return null}
  const loc=key=>gl?.getUniformLocation(gl.getParameter(gl.CURRENT_PROGRAM),key);
  const camera=loc('camera'),pulse=loc('pulse'),size=loc('size');
- const density=loc('density');
+ const density=loc('density'),burst=loc('burst');
+ const bursts=[],live=[],burstData=new Float32Array(32);let palm=0,palmAt=[0,0];
+ // Quick outward, slow home.
+ const flight=b=>b.power*(1-Math.exp(-b.age*7))*Math.exp(-b.age*.85)*1.35;
+ const overSphere=e=>{const b=canvas.getBoundingClientRect(),k=canvas.width/b.width;return [((e.clientX-b.left)*k-seen.x)/seen.r,-((e.clientY-b.top)*k-seen.y)/seen.r]};
+ const loose=()=>fusion&&mode!==VOID&&!onFigure()&&!motion.matches&&merge<.5;
+ function fling(u,power){bursts.unshift({x:u[0],y:u[1],power,age:0});bursts.length=Math.min(bursts.length,7)}
  const attrib=gl?.getAttribLocation(gl.getParameter(gl.CURRENT_PROGRAM),'pos');
  const second=gl?.getAttribLocation(gl.getParameter(gl.CURRENT_PROGRAM),'lotus'),journey=loc('journey');
  gl?.enableVertexAttribArray(attrib);
+ const field0=gl&&{program:gl.getParameter(gl.CURRENT_PROGRAM),vao:null};
+ const figure=gl&&spiral?createTaegeuk(gl):null;
+ let form=0,before0=false,seen={x:0,y:0,r:1,tilt:0};
+ const onFigure=()=>figure&&mode===4&&form>.35&&collapse<.05;
+ const locate=e=>{const b=canvas.getBoundingClientRect(),k=canvas.width/b.width; // the scene is laid out in canvas pixels
+  
+   return onDisc(((e.clientX-b.left)*k-seen.x)/seen.r,-((e.clientY-b.top)*k-seen.y)/seen.r,{yaw,tilt:seen.tilt,eye})};
  const fields=new Map();
  let mode=start,lang,ready=0,yaw=0,pitch=0,eye=3.4,last=0,hold=0;
  const touches=new Map();
  let automatic=fusion&&!motion.matches&&(!finale||spiral),elapsed=spiral&&finale?7:0,manualView=false;
  const spiralUniform=loc('spiral');
  let collapse=0,point=0,clock=0;
+ // The figure greets whoever enters, then breaks into chaos and returns in the third act.
+ let opening=spiral&&fusion&&!finale&&!motion.matches,opened=0;
+ if(opening)mode=4;
  const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
  const shape=[.14,1,0],poses=[[.14,1,0],[0,0,0],[.73,0,0],[1,0,1]];
  let merge=finale?1:0;
- if(finale)shape.splice(0,3,...poses[3]);
+ if(finale||opening){shape.splice(0,3,...poses[3]);merge=1}
  const cfg={form:formation(),hold:17,fall:6,density:100,grain:100,flow:100,light:100};
  let tuning=false,particleTime=0,flowTime=null,gathering=false;
 
  if(spiral&&!tuning&&location.hostname==='enterthegong.art'){
    let revision=-1;
+   // The admin page shows this scene in a frame and sends every slider move to it.
+   if(parent!==window)addEventListener('message',e=>{
+     if(e.source!==parent||e.origin!==location.origin)return;
+     const {type,settings:s,look:l,act}=e.data||{};
+     if(type==='gong-look'&&validTune(s)&&validLook(l)){revision=Infinity;tuning=true;Object.assign(cfg,s);setLook(l);canvas.dataset.tuning='draft';refresh()}
+     if(type==='gong-act'&&[1,2,4].includes(act)){dispatchEvent(new Event('gong:enter'));setPhase(act)}
+     if(type==='gong-start'){dispatchEvent(new Event('gong:enter'));setPhase(4);opening=!motion.matches;automatic=opening;opened=0;form=0;update()}
+     if(type==='gong-play'){dispatchEvent(new Event('gong:enter'));setPhase(3);automatic=true;update()}
+   });
+   watchLook(()=>refresh());
    const syncTune=async()=>{
      if(document.hidden||!canvas.isConnected)return;
      try{
@@ -206,13 +248,14 @@ export function depthStudy(stage,canvas,language,motion,refresh,seal,halo,format
        const data=await r.json();
        if(!Number.isSafeInteger(data.revision)||data.revision<=revision||!validTune(data.settings))return;
        revision=data.revision;Object.assign(cfg,data.settings);
-       tuning=revision>0;canvas.dataset.tuning=revision;refresh();
+       tuning=revision>0;canvas.dataset.tuning=revision;if(data.look)setLook(data.look);refresh();
      }catch{}
    };
    syncTune();setInterval(syncTune,30000);document.addEventListener('visibilitychange',syncTune);
  }
  const cycle=document.createElement('button');
  function setPhase(id){
+   opening=false;
    mode=fusion&&id===3&&motion.matches?4:id;gathering=fusion&&mode===3;
    elapsed=0;automatic=false;update();refresh();
  }
@@ -224,7 +267,7 @@ export function depthStudy(stage,canvas,language,motion,refresh,seal,halo,format
    }
    const act=fusion?Math.min(mode,3):mode;
    title.textContent=labels[act-1];
-   buttons.forEach((b,i)=>{b.setAttribute('aria-pressed',String(act===i+1));b.setAttribute('aria-label',labels[i])});
+   buttons.forEach((b,i)=>{b.setAttribute('aria-pressed',String(act===i+1&&!opening));b.setAttribute('aria-label',labels[i])});
  }
  async function field(id){
    const res=await fetch(new URL('./depth/field-'+id+'.png',import.meta.url));
@@ -260,7 +303,7 @@ export function depthStudy(stage,canvas,language,motion,refresh,seal,halo,format
  if(fusion){
    title.hidden=true;
    if(!motion.matches)panel.append(cycle);
-   cycle.onclick=()=>{automatic=!automatic;gathering=false;if(!spiral)elapsed=0;update();refresh()};
+   cycle.onclick=()=>{if(opening){opening=false;mode=4;elapsed=0}automatic=!automatic;gathering=false;if(!spiral)elapsed=0;update();refresh()};
    update();
    if(!gl)useCanvas();else Promise.all([field(3),field(4)]).then(([tunnel,flower])=>{
      for(const [attr,v] of [[attrib,tunnel],[second,flower]]){
@@ -271,6 +314,16 @@ export function depthStudy(stage,canvas,language,motion,refresh,seal,halo,format
    }).catch(useCanvas);
  }else choose(start);
  const distance=()=>{const [a,b]=[...touches.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
+ let trail=[9,9],owed=null,rubbed=0,ring=0,humSent=0;
+ // Touch sounds the gong everywhere but in the void. Before sound is unlocked it waits for the finger to lift.
+ function sounding(e,p){
+   if(mode===VOID)return;
+   const reach=p?Math.min(1,Math.hypot(...p)):.4;
+   // Chaos answers rough and short. The figure answers on G at its centre and on D near its rim, clear and long.
+   const touch=mode===1?{power:.8,rate:2,hz:620,rough:true}
+     :{power:p?.78:.5,rate:reach>.62?1.5:1,hz:1100*Math.pow(4.4,reach),clear:!!p},at=e.clientX/innerWidth;
+   if(gongVoice.ready())gongVoice.strike(at,touch);else owed=[at,touch];
+ }
  const zoom=v=>{eye=Math.min(4.9,Math.max(1.5,v));refresh()};
  function stop(){hold=performance.now()*.001+4.5;refresh()}
  canvas.addEventListener('pointerdown',e=>{
@@ -278,6 +331,10 @@ export function depthStudy(stage,canvas,language,motion,refresh,seal,halo,format
    if(e.button!==0)return;
    e.stopImmediatePropagation();canvas.setPointerCapture(e.pointerId);
    touches.set(e.pointerId,{x:e.clientX,y:e.clientY});stop();
+   const p=onFigure()?locate(e):null,hit=p&&Math.hypot(...p)<1.25;
+   if(hit)figure.press(p);
+   else if(loose()&&touches.size===1){const u=overSphere(e);if(Math.hypot(...u)<1.15){fling(u,1);palmAt=trail=u}}
+   if(touches.size===1)sounding(e,hit?p:null);
  },true);
  canvas.addEventListener('pointermove',e=>{
    const prev=touches.get(e.pointerId);if(!prev)return;
@@ -285,15 +342,32 @@ export function depthStudy(stage,canvas,language,motion,refresh,seal,halo,format
    const span=touches.size===2?distance():0;
    touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
    if(span)zoom(eye+(span-distance())*.012);
-   else{
+   else if(onFigure()){
+     // The finger disturbs the surface and turns the whole figure, all the way round.
+     const p=locate(e);
+     if(p&&figure.drag(p)&&Math.hypot(...p)<1.1&&performance.now()-rubbed>260&&gongVoice.ready()){
+       rubbed=performance.now();gongVoice.strike(e.clientX/innerWidth,{power:.2,rate:Math.hypot(...p)>.62?3:2,hz:2600,short:true});
+     }
+     yaw+=(e.clientX-prev.x)*Math.PI*2/Math.min(innerWidth*.86,760);
+     pitch=Math.min(1.55,Math.max(-1.55,pitch+(prev.y-e.clientY)*.006));
+   }else{
      manualView=true;
+     if(loose()){
+       const u=overSphere(e);palmAt=u;
+       if(Math.hypot(u[0]-trail[0],u[1]-trail[1])>.15&&Math.hypot(...u)<1.1){
+         fling(u,.62);trail=u;
+         if(performance.now()-rubbed>260&&gongVoice.ready()){rubbed=performance.now();gongVoice.strike(e.clientX/innerWidth,mode===1?{power:.42,rate:3,hz:900,short:true,rough:true}:{power:.13,rate:2,hz:2200,short:true})}
+       }
+     }
      yaw+=(e.clientX-prev.x)*Math.PI*2/Math.min(innerWidth*.86,760);
      pitch=Math.min(1.55,Math.max(-1.55,pitch+(prev.y-e.clientY)*.006));
    }
    stop();
  },true);
  for(const key of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(key,e=>{
-   if(touches.delete(e.pointerId)){stop();e.stopImmediatePropagation()}
+   if(owed&&key==='pointerup'&&touches.has(e.pointerId))gongVoice.strike(...owed);
+   owed=null;
+   if(touches.delete(e.pointerId)){if(!touches.size)figure?.release();stop();e.stopImmediatePropagation()}
  },true);
  canvas.addEventListener('wheel',e=>{if(panel.hidden)return;e.stopImmediatePropagation();e.preventDefault();zoom(eye+e.deltaY*.0025);stop()},{capture:true,passive:false});
  canvas.addEventListener('dblclick',()=>{manualView=false;yaw=pitch=0;zoom(3.4);stop()});
@@ -310,9 +384,12 @@ export function depthStudy(stage,canvas,language,motion,refresh,seal,halo,format
  },true);
  return {
    get silent(){return fusion&&mode===VOID&&!panel.hidden},
-   resume(){automatic=true;if(!cycle.isConnected)panel.append(cycle);update();refresh()},
+   resume(){
+     if(spiral&&!automatic&&mode===1&&elapsed===0){opening=true;opened=0;mode=4;form=0;merge=1;shape.splice(0,3,...poses[3])}
+     automatic=true;if(!cycle.isConnected)panel.append(cycle);update();refresh()},
    get collapse(){return collapse},
-   update(page){panel.hidden=!!page;if(language()!==lang)update()},
+   get figure(){return figure?form*(1-collapse):0},
+   update(page){panel.hidden=!!page;if(page&&humSent){humSent=0;gongVoice.hum(0)}if(language()!==lang)update()},
    render(g,x,y,r,now,amp,brightness,treble){
      if(!ready)return;
      // The void slows every drawn motion and leaves one faint point of light.
@@ -326,10 +403,15 @@ export function depthStudy(stage,canvas,language,motion,refresh,seal,halo,format
        const duration=spiral?(tuning?cfg.form:formation()):30;
        const rate=spiral?30/duration:1;
        if(!panel.hidden&&(automatic||gathering)&&!motion.matches){
-         if(tuning&&mode===4){
+         if(opening){
+           // A finger on the figure keeps it there.
+           if(!touches.size&&(form>=1||!figure?.build()))opened+=dt;
+           if(!look.opening||opened>=look.opening){opening=false;mode=1;elapsed=0;if(!look.opening){merge=form=0;shape.splice(0,3,...poses[0])}update()}
+         }else if(tuning&&mode===4){
            if(merge>=1)elapsed+=dt*(elapsed<17?17/cfg.hold:elapsed<23?6/cfg.fall:1);
-         }else elapsed+=dt*(mode===4||mode===VOID?1:rate);
-         if(elapsed>=[7,VOID_SECONDS,10,spiral?26:12][mode-1]){mode=mode%4+1;gathering=false;elapsed=0;update()}
+         // Chaos waits for the hand, and for the grains to come home.
+         }else if(mode!==1||(!touches.size&&!bursts.some(b=>b.age<2.6)))elapsed+=dt*(mode===4||mode===VOID?1:rate);
+         if(elapsed>=[7,VOID_SECONDS,spiral?6:10,spiral?26:12][mode-1]){mode=mode%4+1;gathering=false;elapsed=0;update()}
        }
        if(spiral){
          if(!motion.matches&&!panel.hidden)clock+=dt*stir*cfg.flow/100;
@@ -351,25 +433,60 @@ export function depthStudy(stage,canvas,language,motion,refresh,seal,halo,format
        canvas.dataset.phase=String(mode);canvas.dataset.act=String(Math.min(mode,3));canvas.dataset.still=still.toFixed(2);
        canvas.dataset.bloom=shape[0].toFixed(2);
      }
+     if(figure){
+       const dt=last?Math.min(.12,Math.max(0,now-last)):0;
+       const ready=figure.build(); // otherwise the published figure stays
+       form=!ready?0:motion.matches?merge:merge>0?Math.min(1,form+(mode===4?dt/look.gather:-dt/2.2)):0;
+       form=Math.max(0,form);figure.step(motion.matches?9:dt);
+       if(onFigure()){
+         if(manualView){manualView=false;yaw=Math.atan2(Math.sin(yaw),Math.cos(yaw));hold=0}
+         if(!touches.size&&now>hold)pitch-=pitch*(1-Math.exp(-dt*1.2));
+       }
+       canvas.dataset.form=form.toFixed(2);
+     }
+     if(fusion){
+       const dt=last?Math.min(.12,Math.max(0,now-last)):0,calm=(1-still)*(1-Math.min(1,merge*2));
+       for(const b of bursts)b.age+=dt;
+       while(bursts.length&&bursts.at(-1).age>7)bursts.pop();
+       palm+=((touches.size===1&&loose()?1:0)-palm)*(1-Math.exp(-dt*(touches.size?5:1.6)));
+       burstData.fill(0);live.length=0;
+       const add=(x,y,reach,power)=>{if(power>.004){live.push([x,y,reach,power]);burstData.set(live.at(-1),(live.length-1)*4)}};
+       add(...palmAt,.34,palm*.5*calm);
+       for(const b of bursts)add(b.x,b.y,.36+.2*Math.min(1,b.age),flight(b)*calm);
+       gl?.uniform4fv(burst,burstData);
+       canvas.dataset.scatter=live.reduce((sum,b)=>sum+b[3],0).toFixed(2);
+     }
      const dim=Math.min(1536,Math.ceil(3.4*r));
      if(buffer.width!==dim){buffer.width=buffer.height=dim;gl?.viewport(0,0,dim,dim)}
      if(!motion.matches&&last&&now>hold&&!touches.size){
        const dt=Math.min(.12,Math.max(0,now-last))*stir;
        if(!fusion)yaw+=Math.min(.08,dt)*.12;
        else if(!manualView){
-         const desired=[.48,.09,-.68,0][mode-1]+.065*Math.sin(time*.33);
+         // The finished figure sways far enough to show its thickness.
+         const desired=[.48,.09,-.68,0][mode-1]+(onFigure()?.42*Math.sin(now*.36):.065*Math.sin(time*.33));
          yaw+=(desired-yaw)*(1-Math.exp(-dt*.74));
        }
      }
      last=now;
-     const tilt=pitch+.22*(1-merge);
+     if(figure&&!before0&&form>0&&mode===4&&!motion.matches&&!panel.hidden&&gongVoice.ready())gongVoice.strike(.5,{power:.62,rate:1,hz:1800,clear:true});
+     before0=form>0;
+     // Coming closer lets the visitor hear the body of the gong; its real loudness shakes the grains.
+     const close=Math.max(0,Math.min(1,(3.2-eye)/1.7)),hum=panel.hidden||mode===VOID?0:close*.8*(1-collapse)+(touches.size&&onFigure()?.35:0);
+     if(Math.abs(hum-humSent)>.02||(!hum&&humSent)){humSent=hum;gongVoice.hum(hum)}
+     ring+=(gongVoice.level()-ring)*.35;
+     const tremble=motion.matches?0:Math.min(1.2,ring+.3*amp+.3*treble);
+     canvas.dataset.ring=ring.toFixed(3);canvas.dataset.near=close.toFixed(2);
+     // The older field never shows a finished symbol ahead of the gathering light.
+     const tilt=pitch+.22*(1-merge),shown=Math.max(smooth(form*1.4),figure?.build()?smooth(merge*1.7):0);
+     seen={x,y,r,tilt};
      g.save();g.globalCompositeOperation='lighter';
      if(gl){
      gl.uniform4f(camera,yaw,tilt,eye,merge);
      gl.uniform1f(density,cfg.density/100);
-     gl.uniform4f(pulse,tuning?particleTime:time,amp,ready,brightness*cfg.light/100*Math.min(1,dim/820));
+     gl.uniform4f(pulse,tuning?particleTime:time,amp,ready,brightness*cfg.light/100*Math.min(1,dim/820)*(opening&&form>0?0:1-shown));
      gl.uniform1f(size,Math.max(1,dim/640)*cfg.grain/100);
      gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.POINTS,0,115200);
+     if(form>0)figure.draw(field0,{yaw,tilt,eye,fall:collapse,time:clock,form:smooth(form),amp:Math.max(amp,ring*.8),treble,tremble,near:close,dim,cfg,look,seals:-.093*time});
      g.drawImage(buffer,x-r*1.7,y-r*1.7,3.4*r,3.4*r);
      }else if(collapse<1){
        // A projected particle field for browsers without a working WebGL 2 context.
@@ -400,7 +517,12 @@ export function depthStudy(stage,canvas,language,motion,refresh,seal,halo,format
      function project(a,d,z){
        const X=d*cos(a),Y=d*sin(a),Z=sy*X+cy*z;
        const depth=sp*Y+cp*Z,k=3.4/Math.max(.4,eye-depth);
-       return [x+r*k*(cy*X-sy*z),y-r*k*(cp*Y-sp*Z),k,depth];
+       let u=k*(cy*X-sy*z),v=k*(cp*Y-sp*Z),du=0,dv=0;
+       for(const [bx,by,reach,power] of live){
+         const ex=u-bx,ey=v-by,d2=ex*ex+ey*ey,push=.42*power*Math.exp(-d2/(reach*reach))/Math.sqrt(d2+.02);
+         du+=ex*push;dv+=ey*push;
+       }
+       return [x+r*(u+du),y-r*(v+dv),k,depth];
      }
      const spin=-.093*time,iris=.5+.5*cos(time*.38);
      g.lineWidth=Math.max(.66,r*.0035);
