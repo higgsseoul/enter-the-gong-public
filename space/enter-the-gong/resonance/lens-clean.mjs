@@ -1,9 +1,8 @@
 import {peopleStage} from './photo-light.mjs?v=20261226sea2';
-import {rooms,words} from '../../../lab/room/words.mjs?v=20261226031438837';
-import {pathFor,init,settings,remember,pageId} from '/routes.mjs?v=20261226031438837';
-import {waterChoices} from './water-options.mjs?v=20261226031438837';
+import {pathFor,init,settings,remember,pageId} from '/routes.mjs?v=20261226063032813';
+import {waterChoices} from './water-options.mjs?v=20261226063032813';
 import {depthStudy,warmDepth} from './depth-clean.mjs?v=20261226coil3';
-import {orbitStones,drawBasalt,studyControls,animateSeal} from './celestial.mjs?v=20261226031438837';
+import {orbitStones,drawBasalt,studyControls,animateSeal} from './celestial.mjs?v=20261226063032813';
 const names={
  ko:['귀일','空','몸','울림','흔적','만남'],en:['RETURN TO ONE','VOID','BODY','RESONANCE','TRACES','ENCOUNTER'],
  ja:['帰一','空','身体','響き','痕跡','出会い'],'zh-Hans':['归一','空','身体','回响','痕迹','相遇'],
@@ -283,6 +282,7 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
    target=Math.round(turn)+(i-wrap(turn)+9)%6-3;goal=1;dirty=true;
  }
  function visit(id){
+   if(id==='lab'){location.assign('/lab');return} // the Lab is three rooms to touch, a page of its own
    if(!routes?.[id]){location.assign(pathFor(id));return}
    if(!page){
      history.replaceState({turn:target,goal},'',location.href);
@@ -376,19 +376,19 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
    for(const link of item.links||[]){
      if(link.href==='https://guide.enterthegong.art/'){const el=line('a',link.label[l]);el.href=link.href;el.target='_blank';el.rel='noopener'}
    }
-   if(id==='lab')for(const key of rooms){const el=line('a',(words[l]??words.ko)[key].ask+'  →');el.href='/lab/room/#'+key}
    const related={visit:['performance','contact'],performance:['visit'],artists:['process','lab','archive'],composition:['enter'],archive:['process','lab'],'return-to-one':['the-work','philosophy']};
    for(const key of related[id]||[]){line('button',(book.pages[key]?.[l]?.title||routes[key].title[l])+'  →').onclick=()=>visit(key)}
    line('button','↑  '+({ko:'구체로 돌아가기',en:'Back to the sphere',ja:'球体に戻る','zh-Hans':'返回球体',ru:'Назад к сфере'})[l]).onclick=close;
    paper.scrollTop=updating?scroll:0;if(!updating)paper.focus({preventScroll:true});
  }
  function restore(){
+   if(settings().get('page')==='lab'){location.replace('/lab');return}
    if(blocked())return;
    if(history.state?.turn!=null){turn=target=history.state.turn;zoom=goal=history.state.goal}
    display(settings().get('page'));
  }
  const firstCopy=syncText(true);
- fetch('/projects.json?v=20261226031438837').then(r=>r.json()).then(async data=>{
+ fetch('/projects.json?v=20261226063032813').then(r=>r.json()).then(async data=>{
    await Promise.race([firstCopy,new Promise(resolve=>setTimeout(resolve,900))]);
    routes=Object.fromEntries(data['enter-the-gong'].routes.map(r=>[r.id,r]));
    if(settings().has('page'))restore();

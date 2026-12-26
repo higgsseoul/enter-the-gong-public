@@ -1,4 +1,4 @@
-import {look,watchLook} from '../resonance/look.mjs?v=20261226031438837';
+import {look,watchLook} from '../resonance/look.mjs?v=20261226063032813';
 const audioURL=new URL('./audio/giant-gong-long.mp3',import.meta.url);
 const strikeRates=[.977,1.013,.963,1.027,.990,1.005];
 const voiceLimit=7;
