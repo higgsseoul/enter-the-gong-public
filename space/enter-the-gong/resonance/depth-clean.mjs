@@ -1,8 +1,8 @@
-import {pathFor,init,settings,remember,pageId} from '/routes.mjs?v=20261226104326138';
+import {pathFor,init,settings,remember,pageId} from '/routes.mjs?v=20261226111431833';
 import {createTaegeuk,onDisc} from './taegeuk.mjs?v=20261226coil';
-import {gongVoice} from './touch-sound.mjs?v=20261226104326138';
-import {look,setLook,validLook,watchLook} from './look.mjs?v=20261226104326138';
-import {valid as validTune} from './tuning-contract.mjs?v=20261226104326138';
+import {gongVoice} from './touch-sound.mjs?v=20261226111431833';
+import {look,setLook,validLook,watchLook} from './look.mjs?v=20261226111431833';
+import {valid as validTune} from './tuning-contract.mjs?v=20261226111431833';
 const vertex=`#version 300 es
 precision highp float;
 in vec3 pos;

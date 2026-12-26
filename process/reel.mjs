@@ -1,6 +1,6 @@
 // Time under the finger. The finished figure is pulled back through everything that was gathered on the way (reel.json, in the order of its days) to an empty field. Let go and it is made again.
 // Every grain's place depends only on the moment, so time runs exactly the same in both directions.
-import {createGongMix,scoreKey} from '../space/enter-the-gong/theme-review/gong.mjs?v=20261226104326138';
+import {createGongMix,scoreKey} from '../space/enter-the-gong/theme-review/gong.mjs?v=20261226111431833';
 const $=id=>document.getElementById(id),canvas=$('view'),thread=$('thread'),bead=thread.querySelector('i'),day=$('day'),calm=matchMedia('(prefers-reduced-motion: reduce)');
 const FW=416,FH=304,SHEET=48,STEP=47,FIELD=0,PHOTO=1,FILM=2,FIGURE=3;
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=(v,to,dt,rate)=>v+(to-v)*(1-Math.exp(-dt*rate)),step=(a,b,v)=>{v=clamp((v-a)/(b-a));return v*v*(3-2*v)};

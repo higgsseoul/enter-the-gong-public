@@ -1,6 +1,6 @@
 // The people of a photograph, without their background, gather out of the dark in front of the sphere.
 // Each photograph answers a finger in its own way: grains, water, a lamp, strings, ink, broken time. One canvas serves every page.
-import {gongVoice} from './touch-sound.mjs?v=20261226104326138';
+import {gongVoice} from './touch-sound.mjs?v=20261226111431833';
 const ARMS='e775bda0353355b36b8713c077d6697e8c00cb31740535447df8e6e461e64ade'; // one body, many arms: its outline echoes
 // Cut out by hand; other photographs stay photographs. Each names its layers and the voice of its touch.
 const people={

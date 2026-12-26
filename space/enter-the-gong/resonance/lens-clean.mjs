@@ -1,9 +1,9 @@
 import {peopleStage} from './photo-light.mjs?v=20261226sea2';
-import {pathFor,init,settings,remember,pageId} from '/routes.mjs?v=20261226104326138';
+import {pathFor,init,settings,remember,pageId} from '/routes.mjs?v=20261226111431833';
 import {stoneSign,meeting} from './threads.mjs?v=1';
-import {waterChoices} from './water-options.mjs?v=20261226104326138';
+import {waterChoices} from './water-options.mjs?v=20261226111431833';
 import {depthStudy,warmDepth} from './depth-clean.mjs?v=20261226coil3';
-import {orbitStones,drawBasalt,studyControls,animateSeal} from './celestial.mjs?v=20261226104326138';
+import {orbitStones,drawBasalt,studyControls,animateSeal} from './celestial.mjs?v=20261226111431833';
 const names={
  ko:['귀일','空','몸','울림','흔적','만남'],en:['RETURN TO ONE','VOID','BODY','RESONANCE','TRACES','ENCOUNTER'],
  ja:['帰一','空','身体','響き','痕跡','出会い'],'zh-Hans':['归一','空','身体','回响','痕迹','相遇'],
@@ -392,7 +392,7 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
    display(settings().get('page'));
  }
  const firstCopy=syncText(true);
- fetch('/projects.json?v=20261226104326138').then(r=>r.json()).then(async data=>{
+ fetch('/projects.json?v=20261226111431833').then(r=>r.json()).then(async data=>{
    await Promise.race([firstCopy,new Promise(resolve=>setTimeout(resolve,900))]);
    routes=Object.fromEntries(data['enter-the-gong'].routes.map(r=>[r.id,r]));
    if(settings().has('page'))restore();
