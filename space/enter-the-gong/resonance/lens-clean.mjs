@@ -1,8 +1,9 @@
 import {peopleStage} from './photo-light.mjs?v=20261226sea2';
-import {pathFor,init,settings,remember,pageId} from '/routes.mjs?v=20261226063032813';
-import {waterChoices} from './water-options.mjs?v=20261226063032813';
+import {pathFor,init,settings,remember,pageId} from '/routes.mjs?v=20261226104326138';
+import {stoneSign,meeting} from './threads.mjs?v=1';
+import {waterChoices} from './water-options.mjs?v=20261226104326138';
 import {depthStudy,warmDepth} from './depth-clean.mjs?v=20261226coil3';
-import {orbitStones,drawBasalt,studyControls,animateSeal} from './celestial.mjs?v=20261226063032813';
+import {orbitStones,drawBasalt,studyControls,animateSeal} from './celestial.mjs?v=20261226104326138';
 const names={
  ko:['귀일','空','몸','울림','흔적','만남'],en:['RETURN TO ONE','VOID','BODY','RESONANCE','TRACES','ENCOUNTER'],
  ja:['帰一','空','身体','響き','痕跡','出会い'],'zh-Hans':['归一','空','身体','回响','痕迹','相遇'],
@@ -266,6 +267,7 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
    });
    
  }
+ const sign=stoneSign(seal,motion),meet=meeting();let threadAt=0;
  const redrawChoices=waterChoices({stage,stones,names,wrap,
    go:i=>{hit();focusStone(i);visit(stones[i])},label:id=>book.pages[id]?.[language()]?.title,rotate:delta=>{target+=delta;dirty=true}});
  const buttons=stones.map((id,i)=>{
@@ -282,7 +284,7 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
    target=Math.round(turn)+(i-wrap(turn)+9)%6-3;goal=1;dirty=true;
  }
  function visit(id){
-   if(id==='lab'){location.assign('/lab');return} // the Lab is three rooms to touch, a page of its own
+   if(id==='lab'||id==='process'){location.assign(pathFor(id));return} // rooms to touch, and time to pull back: pages of their own
    if(!routes?.[id]){location.assign(pathFor(id));return}
    if(!page){
      history.replaceState({turn:target,goal},'',location.href);
@@ -334,6 +336,7 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
  function display(id,updating=false){
    const item=routes?.[id],l=language();
    if(item&&stones.includes(id))explored.add(stones.indexOf(id));
+   if(item)sign.stop();else sign.leave(paper);
    page=item?id:'';dirty=true;paper.hidden=!page;nav.hidden=!!page;
    tone(!page?-1:id==='performance'?1:id==='visit'?2:0);
    document.body.classList.toggle('reading',!!page);
@@ -355,6 +358,7 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
      line('h1',item.title[l]);
      if(l!=='en'&&item.title[l]!==item.title.en)line('small',id==='visit'?'VISIT':item.title.en.toUpperCase());
    }
+   if(stones.includes(id))sign.put(paper.querySelector('h1'),stones.indexOf(id));
    const photo=key=>{const el=existing.get(key)||document.createElement('div');el.dataset.photo=key;paper.append(el);showPhoto(el)};
    photo(id);syncAlbum();
    if(copy){
@@ -382,13 +386,13 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
    paper.scrollTop=updating?scroll:0;if(!updating)paper.focus({preventScroll:true});
  }
  function restore(){
-   if(settings().get('page')==='lab'){location.replace('/lab');return}
+   if(['lab','process'].includes(settings().get('page'))){location.replace(pathFor(settings().get('page')));return}
    if(blocked())return;
    if(history.state?.turn!=null){turn=target=history.state.turn;zoom=goal=history.state.goal}
    display(settings().get('page'));
  }
  const firstCopy=syncText(true);
- fetch('/projects.json?v=20261226063032813').then(r=>r.json()).then(async data=>{
+ fetch('/projects.json?v=20261226104326138').then(r=>r.json()).then(async data=>{
    await Promise.race([firstCopy,new Promise(resolve=>setTimeout(resolve,900))]);
    routes=Object.fromEntries(data['enter-the-gong'].routes.map(r=>[r.id,r]));
    if(settings().has('page'))restore();
@@ -453,6 +457,7 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
  function paint(ms){
    const z=ease(zoom),v=ease(reading),u=Math.min(w,h*.95),phi=turn*tau/6;
    H=Math.floor(h*mix(.68-.055*z,.47,v));
+   const since=threadAt?Math.min(.1,(performance.now()-threadAt)/1000):0;threadAt=performance.now();
    const x=w/2,y=h*mix(.416+.017*z,.252,v);
    const r=Math.min(u*mix(.366-.19*z,.202,v),(H-y)*.83,(y-h*.083)*.93);
    const [mist,light,flow]=surface(),bright=light*(1-.82*still);
@@ -507,6 +512,7 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
        depths.clearRect(0,0,w,h);volume.render(depths,x,y,r,ms*.001,amp,light,treble);
        g.save();g.globalCompositeOperation='lighter';g.globalAlpha=risen;g.drawImage(depths.canvas,0,0);g.restore();
      }
+     if(tour&&!motion.matches){const q=canvas.dataset;meet(g,{phase:+q.phase,form:+q.form>0,taegeuk:+q.taegeuk>0},x,y,r,w/innerWidth,since,!page&&zoom<.05)} // before the water, so the sea sees it too
    }
    else if(study)animateSeal(g,x,y,r,study.mode,ms*.001,amp,1-v,seal,halo);
    else{
@@ -561,6 +567,7 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
      if(active&&opacity)stream(g,b,(x-b.x)*side,y-b.base,r,t,amp,gold,opacity*active);
      g.restore();
    }
+   if(sign.busy)sign.draw(g,boxes,w/innerWidth,h,since);
    boxes.reverse();
  }
  function tick(ms){

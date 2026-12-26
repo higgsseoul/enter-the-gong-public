@@ -250,3 +250,9 @@ body,body header,body header *,#stage,#stage *{-webkit-user-select:none;user-sel
 }
 @media(min-width:700px){#waterText{-webkit-mask-image:linear-gradient(transparent,black 13%,black calc(100% - 64px),transparent calc(100% - 10px));mask-image:linear-gradient(transparent,black 13%,black calc(100% - 64px),transparent calc(100% - 10px))}}
 @media(max-height:480px){#contents{background:linear-gradient(#0906098c,#090609e0 30%)}}
+
+
+/* The sign of the chosen stone, above its title. */
+#waterText h1{position:relative}
+.stoneSign{position:absolute!important;inset:auto auto calc(100% - 7px) 50%!important;width:44px!important;height:44px!important;transform:translateX(-50%);pointer-events:none;z-index:auto!important}
+@media(max-height:480px){#waterText h1:has(.stoneSign){width:fit-content;margin:0 auto}.stoneSign{inset:50% 100% auto auto!important;transform:translateY(-50%)}}

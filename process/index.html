@@ -1,17 +1,11 @@
 <!doctype html>
-<html lang="ko"><head><base href="/space/enter-the-gong/resonance/"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>귀일 · 공의 지평선</title>
-<link rel="icon" href="data:,"><link rel="stylesheet" href="./space.css?v=20261226063032813">
-<script type="module" src="./app-clean.mjs?v=20261226lab"></script></head>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#05060a">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>제작 과정 · ENTER THE GONG</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/lab/feel.css?v=3"><link rel="stylesheet" href="/process/reel.css?v=2"></head>
 <body>
-<header><a class="brand" href="/">ENTER THE GONG</a>
-<nav><a id="work"></a><a id="show"></a><a id="visit"></a>
-<select id="language" aria-label="Language"><option value="ko">KO</option><option value="en">EN</option><option value="zh-Hans">中文</option><option value="ja">JA</option><option value="ru">RU</option></select></nav></header>
-<main id="stage">
-<canvas id="view" aria-hidden="true"></canvas><canvas id="trace" aria-hidden="true"></canvas>
-<section id="choose"><div><small>歸一　 /　 RETURN TO ONE</small><h2></h2></div></section>
-<footer><select id="score"></select><div id="tools"><a id="all"></a><button id="audio" aria-pressed="false"></button></div>
-<nav id="phases"><button></button><button></button><button></button><button></button></nav></footer>
-<p id="error" role="status"></p></main>
-</body></html>
+<canvas id="view" tabindex="0" role="slider" aria-label="제작 과정" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"></canvas>
+<header><a id="back" href="/space" aria-label="뒤로 가기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><a href="/">ENTER THE GONG</a><button id="sound" aria-label="소리" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="on" d="M16 8q4 4 0 8M19 5q7 7 0 14"/><path class="off" d="M17 9l5 6M22 9l-5 6"/></svg></button></header>
+<div id="day"></div>
+<div id="thread" aria-hidden="true"><i></i></div>
+<p id="error" role="status"></p>
+<script type="module" src="/process/reel.mjs?v=7"></script><script type="module" src="/lab/back.mjs?v=1"></script></body></html>

@@ -20,3 +20,5 @@ nav button.next::before{animation:breath 5.2s ease-in-out infinite}
 :focus-visible{outline:2px solid #ffd9a0;outline-offset:-4px;border-radius:6px}
 #view:focus-visible{outline:none}
 #error{position:fixed;inset:45% 24px auto;margin:0;text-align:center;pointer-events:none}
+header #back{width:48px;margin-left:-15px}header #back+a{margin-right:auto}
+#back svg{width:26px;stroke-width:1.9;opacity:1;filter:drop-shadow(0 0 4px #05060a) drop-shadow(0 0 2px #05060a)}

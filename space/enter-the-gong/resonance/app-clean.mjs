@@ -1,7 +1,7 @@
-import {pathFor,init,settings,remember,pageId} from '/routes.mjs?v=20261226063032813';
-import {look,watchLook} from './look.mjs?v=20261226063032813';
-import {gongVoice} from './touch-sound.mjs?v=20261226063032813';
-import {touchField} from '../monument/touch-field.mjs?v=20261226063032813';
+import {pathFor,init,settings,remember,pageId} from '/routes.mjs?v=20261226104326138';
+import {look,watchLook} from './look.mjs?v=20261226104326138';
+import {gongVoice} from './touch-sound.mjs?v=20261226104326138';
+import {touchField} from '../monument/touch-field.mjs?v=20261226104326138';
 
 const $=s=>document.querySelector(s);
 const words={
@@ -247,7 +247,7 @@ function bindGate(doc){
 motion.onchange=()=>{paused=motion.matches;labels();dirty=true};
 addEventListener('pagehide',stop);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
-import {performance as facts} from '../monument/public-program.mjs?v=20261226063032813';
+import {performance as facts} from '../monument/public-program.mjs?v=20261226104326138';
 const textBank={
  ko:['기억의 바다','아홉 개의 존재','침묵의 석주','사건의 지평선','공의 의식','수면을 눌러 공연 정보 보기','빛을 선택하세요','석주를 선택하세요','구체를 길게 눌러 귀일','다시 바다로','움직임','울림','라이브 디렉션','작품','철학','몸','소리','기록','관람','이전','다음'],
  en:['Sea of Memory','The Nine','Silent Monoliths','Event Horizon','Ritual of the Gong','Tap the water for show details','Choose a light','Choose a stone','Hold the sphere to return to one','Back to the sea','Movement','Resonance','Live direction','Work','Philosophy','Body','Sound','Archive','Visit','Previous','Next'],
@@ -384,23 +384,36 @@ function drawTide(ctx,w,h){
 
 function gate(){
  const f=document.createElement('iframe');frame=f;f.style.opacity='0';
- f.title=L[5];f.src='../monument/index.html?v=20261226heart2';
+ let bound=null,strays=0;f.inert=true; // nobody can touch the gate before it is ready
+ const open=()=>{f.style.opacity='1';f.inert=false};
+ f.title=L[5];f.src='../monument/index.html?v=20261226entry';
  f.onload=()=>{
-   const doc=f.contentDocument;if(!doc)return;
-   doc.querySelector('#lang').addEventListener('change',e=>remember(e.target.value));bindGate(doc);f.style.opacity='1';if(!mounted&&!warming){warming=true;setTimeout(()=>{if(!mounted)prepareLens()},250)}const entryLink=doc.querySelector('.entry');
-   if(!entryLink){location.assign(f.contentWindow.location.href);return}
+   const doc=f.contentDocument;if(!doc||bound===doc||frame!==f)return;
+   const entryLink=doc.querySelector('.entry'),picker=doc.querySelector('#lang');
+   if(!doc.querySelector('.foyer')||!picker||!entryLink){ // not the gate: load it once more, then go straight in
+     if(strays++)location.replace('/space');else f.contentWindow.location.replace(new URL(f.src,location.href));
+     return;
+   }
+   bound=doc;
+   try{
+     picker.addEventListener('change',e=>remember(e.target.value));bindGate(doc);
+   }catch(e){console.error(e);entryLink.target='_top';open();return}
+   if(!mounted&&!warming){warming=true;setTimeout(()=>{if(!mounted)prepareLens()},250)}
    doc.addEventListener('click',ev=>{
      const a=ev.target.closest('a');if(!a)return;
      if(a===entryLink){
        ev.preventDefault();ev.stopImmediatePropagation();
+       if(frame!==f||doc.querySelector('.foyer').dataset.crossing)return; // one crossing only
        const chapter=Math.max(0,keys.indexOf(doc.querySelector('.foyer').dataset.chapter));
        lang=doc.querySelector('#lang').value;
        gateTools=null;if(wanted&&!playing)play();
        const foyer=doc.querySelector('.foyer'),starlit=foyer.classList.contains('starlit');if(starlit&&wanted){const b=entryLink.getBoundingClientRect();strike((b.left+b.width/2)/doc.documentElement.clientWidth,false,{power:.55,rate:.5,hz:300,deep:true})}
        foyer.dataset.crossing='gather';if(starlit)f.dataset.bloom='';
+       f.inert=true;const hush=document.createElement('div');hush.style.cssText='position:fixed;inset:0;z-index:20;touch-action:none';document.body.append(hush);setTimeout(()=>hush.remove(),900); // a second quick tap must not fall through into the sphere
        move(id,chapter);
      }else if(!a.dataset.chapter&&!a.hash){a.target='_top'}
    },true);
+   open();sandThread(doc);
  };
  document.body.append(f);
 }
@@ -425,7 +438,7 @@ let loading=false;
 async function setup(){
  if(loading)return;loading=true;
  try{
-   const {create}=await import('./space.mjs?v=20261226063032813');engine=create($('#view'));engine.space(id);engine.id=id;
+   const {create}=await import('./space.mjs?v=20261226104326138');engine=create($('#view'));engine.space(id);engine.id=id;
    plate=touchField();plate.ready.then(()=>dirty=true);requestAnimationFrame(draw);
  }catch(e){$('#error').textContent=L[19];console.error(e)}
 }
@@ -466,8 +479,9 @@ addEventListener('keydown',e=>{
 });
 const portalCSS="body .foyer .entrance{align-self:start;margin-top:clamp(8px,4svh,50px);padding:0;max-width:min(42vw,32rem);text-shadow:0 2px 14px #180e14}\nbody .foyer .entrance h1{font-size:clamp(52px,7vw,108px);margin:0 0 .22em}\nbody .foyer .entrance h1:is(:lang(en),:lang(ru)){font-size:clamp(30px,4.4vw,75px)}\nbody .foyer .performance-facts{grid-template-columns:repeat(2,minmax(0,1fr))}\nbody .foyer .performance{max-width:360px;display:none}\nbody .foyer .entry{position:absolute;z-index:5;left:var(--gate-x,72.4%);top:var(--gate-y,64.7%);transform:translate(-50%,-50%);width:clamp(50px,6vmax,90px);height:clamp(50px,6vmax,90px);padding:0;border-radius:50%;cursor:pointer;font-size:0!important;color:transparent!important;user-select:none;overflow:hidden;touch-action:manipulation}\nbody .foyer .entry:hover,body .foyer .entry:focus-visible{box-shadow:0 0 26px #ffcd8180}\nbody .foyer .entry:after,body .foyer .entry:before{display:none}\nbody .foyer .arrival-actions{position:absolute;left:var(--gutter);bottom:calc(82px + env(safe-area-inset-bottom))}\nbody .foyer[data-crossing] :is(.landscape,.dust){transform:scale(1.95);transition:transform 3.6s cubic-bezier(.34,.02,.35,1)}\nbody .foyer[data-crossing] .threshold-veil{opacity:.46;transition:opacity 2.8s}\nbody .foyer[data-crossing] :is(.top,.entrance,.chapters){transition:opacity .9s}\n@media(max-width:760px){\n body .foyer .entrance{max-width:63vw;margin-top:3svh}\n body .foyer .performance-facts dd{font-size:13px}\n body .foyer .work-name{font-size:10px;margin-bottom:8px}\n body .foyer .arrival-actions{bottom:calc(68px + env(safe-area-inset-bottom))}\n}\n@media(max-height:640px){\n body .foyer .entrance{margin-top:10px}\n body .foyer .entrance h1{font-size:38px}\n body .foyer .performance{padding-top:6px}\n body .foyer .performance-facts{gap:3px}\n body .foyer .performance-facts dt{font-size:10px}\n body .foyer .performance-facts dd{font-size:11px}\n}\n@media(max-height:490px){body .foyer .performance-facts{display:none}body .foyer .arrival-actions{left:auto;right:var(--gutter);bottom:69px}}\n@media(prefers-reduced-motion:reduce){body .foyer[data-crossing] :is(.landscape,.dust){transform:none}}\n";
 import {createGongMix,scoreKey} from '../theme-review/gong.mjs?v=20261226clean';
-import {limits,initial} from '../rooms/sound-settings.mjs?v=20261226063032813';
-const endpoint='../monument/resonance.json?v=20261226063032813';
+import {sandThread} from './threads.mjs?v=1';
+import {limits,initial} from '../rooms/sound-settings.mjs?v=20261226104326138';
+const endpoint='../monument/resonance.json?v=20261226104326138';
 let formation=10;
 let revision=-1,modified=false,refreshEditor=()=>{},gong={...initial},strikeContext,gongMix,preparing,epoch=0;
 const changed=()=>{modified=true;const msg=$('#surface output');if(msg)msg.textContent='저장 전'};
@@ -509,7 +523,7 @@ async function updateMix(){
    const data=await r.json();
    if(data.revision<=revision||modified)return;
    if(data.revision===0){
-     const saved=await fetch('../monument/gong-settings.json?v=20261226063032813',{cache:'no-store'}).then(r=>r.json());
+     const saved=await fetch('../monument/gong-settings.json?v=20261226104326138',{cache:'no-store'}).then(r=>r.json());
      data.settings.gong=saved.settings;
    }
    if(data.revision<=revision||modified)return;
@@ -563,11 +577,26 @@ let hover=0,last=-100,id,turned=0,spun=0,px,py,vx=0,vy=0,trip=null,seat=null,lan
    const h=gate.orbHeart?.();if(!h)return false;
    place(h.x,h.y);stand(h.r/(entry.offsetWidth*(gate.clientWidth<760?.4406:.408)||1),true);heat=.25+.75*h.beat;entry.orbNear=.45;entry.orbAir=0;return true;
  }
+ // Where the hole in the rock is, whatever shape the window has now.
+ const picture=gate.querySelector('.landscape');let wide=0,tall=0;
+ function hole(){
+   const W=picture?.naturalWidth,H=picture?.naturalHeight;if(!W||!H||!wide||!tall)return null;
+   // Framed as the living evening is (desert() in star.mjs), so the two pictures and the orb agree in every window.
+   const k=max(wide/W,tall/H),half=min(.5,wide/(W*k)/2),middle=min(1-half,max(half,.72)),a=half<.4999?(middle-half)/(1-2*half):.5;
+   picture.style.objectPosition=`${(a*100).toFixed(2)}% 50%`;
+   return {x:(wide-W*k)*a+W*k*.724,y:(tall-H*k)*.5+H*k*.647};
+ }
+ function fit(){
+   const w=gate.clientWidth,h=gate.clientHeight;if(w===wide&&h===tall&&seat)return;
+   wide=w;tall=h;const at=hole();if(!at)return;
+   seat=at;px=undefined;vx=vy=0;if(trip)Object.assign(trip,at,{end:null});
+ }
  function travel(ms){
    if(gate.dataset.crossing){trip=null;return}
+   fit();
    if(!gate.classList.contains('starlit')&&ms>6000&&!gate.querySelector('.star')){entry.style.left=entry.style.top='';stand(1);return} // the still evening, without the figure
    if(reduced.matches){entry.orbLoose=99;entry.orbHeld=1;if(!carry())stand(FAR);return}
-   if(!gate.classList.contains('risen')){entry.orbAir=air*dusk;entry.orbNear=0;entry.orbHeld=1;stand(FAR);const b=entry.getBoundingClientRect();if(b.width)seat={x:b.left+b.width/2,y:b.top+b.height/2};return}
+   if(!gate.classList.contains('risen')){entry.orbAir=air*dusk;entry.orbNear=0;entry.orbHeld=1;if(seat)place(seat.x,seat.y);stand(FAR);return}
    if(landed&&carry())return;
    if(!trip){if(!seat){landed=1;entry.orbLoose=99;entry.orbHeld=1;return}trip={at:ms,...seat}}
    const t=(ms-trip.at)/1000,near=nearest(),loose=t-LOOSE;
@@ -663,7 +692,7 @@ let hover=0,last=-100,id,turned=0,spun=0,px,py,vx=0,vy=0,trip=null,seat=null,lan
  gate.gongLevel=()=>wanted&&gongMix?gongMix.level():0;
 }
 
-import {createLens,prepareLens} from './lens-clean.mjs?v=20261226lab';
+import {createLens,prepareLens} from './lens-clean.mjs?v=20261226threads';
 const lensMode=true;
 let mounted=false,warming=false;
 function mountLens(){
@@ -776,4 +805,5 @@ links.forEach((link,n)=>link.onclick=e=>{
 await updateMix();
 
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateMix()});
+try{sessionStorage.setItem('gong-inside','1')}catch{} // the rooms outside this page know there is a way back
 read();

@@ -1,5 +1,5 @@
 // The rooms you touch: wind, gong, void. The same grains stand as reeds, lie as sand on a gong, and close into one white point.
-import {createGongMix,scoreKey} from '../space/enter-the-gong/theme-review/gong.mjs?v=20261226063032813';
+import {createGongMix,scoreKey} from '../space/enter-the-gong/theme-review/gong.mjs?v=20261226104326138';
 const $=id=>document.getElementById(id),canvas=$('view'),dots=[...document.querySelectorAll('nav button')],calm=matchMedia('(prefers-reduced-motion: reduce)');
 let tongue='ko';try{tongue=localStorage.getItem('gong-language')||'ko'}catch{}
 const [NAMES,SOUND]={en:[['Wind','Gong','Void'],'Sound'],ja:[['風','銅鑼','空白'],'音'],'zh-Hans':[['风','锣','空'],'声音'],ru:[['Ветер','Гонг','Пустота'],'Звук']}[tongue]??[['바람','징','공백'],'소리'];
