@@ -1,8 +1,9 @@
-import {rooms,words} from '../../../lab/room/words.mjs?v=20261224180130138';
-import {pathFor,init,settings,remember,pageId} from '/routes.mjs?v=20261224180130138';
-import {waterChoices} from './water-options.mjs?v=20261224180130138';
-import {depthStudy} from './depth-clean.mjs?v=20261224180130138';
-import {orbitStones,drawBasalt,studyControls,animateSeal} from './celestial.mjs?v=20261224180130138';
+import {peopleStage} from './photo-light.mjs?v=20261226sea2';
+import {rooms,words} from '../../../lab/room/words.mjs?v=20261226031438837';
+import {pathFor,init,settings,remember,pageId} from '/routes.mjs?v=20261226031438837';
+import {waterChoices} from './water-options.mjs?v=20261226031438837';
+import {depthStudy,warmDepth} from './depth-clean.mjs?v=20261226coil3';
+import {orbitStones,drawBasalt,studyControls,animateSeal} from './celestial.mjs?v=20261226031438837';
 const names={
  ko:['귀일','空','몸','울림','흔적','만남'],en:['RETURN TO ONE','VOID','BODY','RESONANCE','TRACES','ENCOUNTER'],
  ja:['帰一','空','身体','響き','痕跡','出会い'],'zh-Hans':['归一','空','身体','回响','痕迹','相遇'],
@@ -186,6 +187,11 @@ function basalt(){
  }
  return c.canvas;
 }
+// Everything here that takes long to draw, one piece at a time, while the first room is still quiet.
+const MAKE=[()=>veil(3),()=>veil(11),()=>veil(7),basalt,corona],prepared=[];
+export function prepareLens(){
+ let n=0;const next=()=>{if(prepared.length>=MAKE.length&&n>3)return;if(n<4)warmDepth(n++);else prepared.push(MAKE[prepared.length]());setTimeout(next,140)};next();
+}
 export function createLens({stage,language,blocked,hit,motion,surface,signal,shimmer,stones,tone,links,formation,hush=()=>{}}){
  const g=layer(1,1),canvas=g.canvas,nav=document.createElement('nav'),paper=document.createElement('article');
  canvas.id='seaLens';canvas.tabIndex=0;nav.id='stoneIndex';paper.id='waterText';paper.hidden=true;paper.tabIndex=-1;
@@ -202,7 +208,7 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
      e.stopImmediatePropagation();collapse();menu.focus();
    }
  },true);
- const silk=[veil(3),veil(11),veil(7)],rock=basalt(),dust=corona();
+ while(prepared.length<MAKE.length)prepared.push(MAKE[prepared.length]());const [silk1,silk2,silk3,rock,dust]=prepared,silk=[silk1,silk2,silk3];
  const fingers=new Map(),dist=()=>{const [a,b]=[...fingers.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
  let w,h,sky,back,H,boxes=[],turn=0,target=0,zoom=0,goal=0,reading=0,page='',routes,last=0,lang,gesture,dirty=true,amp=0,still=0,flowMs=null,paintedMs=0;
  addEventListener('gong:enter',()=>{if(!page){goal=zoom=0;completed=true;dirty=true}});
@@ -218,7 +224,7 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
  const tour=volume&&zoom===1&&settings().get('depth')==='spiral';
  const preview=!tour&&(!!study||settings().get('mandala')==='preview');
  const backToStones=document.createElement('button');
- let retreat=null;let completed=false,restSince=0,resumeAt=document.querySelector('body>iframe')?performance.now()+1900:0; // wait for the gate to fade
+ let retreat=null,approach=null,depths;let completed=false,restSince=0,resumeAt=document.querySelector('body>iframe')?performance.now()+1900:0; // wait for the gate to fade
  const play=document.createElement('button');
  if(tour){
    play.id='startOrbit';play.hidden=true;stage.append(play);
@@ -288,7 +294,7 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
    if(history.state?.water)history.back();
    else{history.replaceState(null,'','/space');display('')}
  }
- let album={};
+ let album={};const people=peopleStage(stage);
  async function syncAlbum(){
    if(!page||document.hidden)return;
    const requestPage=page;
@@ -303,6 +309,7 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
  }
  function showPhoto(place){
    const key=album[place.dataset.photo];
+   if(place.dataset.photo===page&&people.show(key)){place.replaceChildren();return}
    if(!/^[a-f0-9]{64}$/.test(key)){place.replaceChildren();return}
    const url='/photos/'+key+'.jpg';
    if(place.firstChild?.getAttribute('src')===url)return;
@@ -330,7 +337,7 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
    page=item?id:'';dirty=true;paper.hidden=!page;nav.hidden=!!page;
    tone(!page?-1:id==='performance'?1:id==='visit'?2:0);
    document.body.classList.toggle('reading',!!page);
-   if(!item){stage.dispatchEvent(new Event('reset-index'));canvas.focus({preventScroll:true});return}
+   if(!item){people.show();stage.dispatchEvent(new Event('reset-index'));canvas.focus({preventScroll:true});return}
    const scroll=paper.scrollTop;
    if(!updating)syncText();
    const copy=book.pages[id]?.[l];
@@ -381,7 +388,7 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
    display(settings().get('page'));
  }
  const firstCopy=syncText(true);
- fetch('/projects.json?v=20261224180130138').then(r=>r.json()).then(async data=>{
+ fetch('/projects.json?v=20261226031438837').then(r=>r.json()).then(async data=>{
    await Promise.race([firstCopy,new Promise(resolve=>setTimeout(resolve,900))]);
    routes=Object.fromEntries(data['enter-the-gong'].routes.map(r=>[r.id,r]));
    if(settings().has('page'))restore();
@@ -421,6 +428,7 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
    hit();
    const x=e.clientX*w/innerWidth,y=e.clientY*h/innerHeight,pad=12*w/innerWidth;
    const box=boxes.find(b=>x>b.x-b.width/2-pad&&x<b.x+b.width/2+pad&&y>b.top-pad&&y<b.base+pad);
+   if(approach){approach=null;dirty=true;return} // a touch on the way in hurries it, it does not turn back
    if(zoom>.65&&box){target=Math.round(turn)+(box.i-wrap(turn)+9)%6-3;visit(stones[box.i])}
    else goal=goal>.5?0:1;
  };
@@ -490,8 +498,16 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
    }
    g.restore();g.globalCompositeOperation='source-over';
    boxes=[];
-   if(tour&&z>.5)mandala(g,x,y,r,0,amp,petals,(1-v)*z);
-   else if(volume)volume.render(g,x,y,r,ms*.001,amp,light,motion.matches?0:shimmer()*surface()[3]);
+   if(tour&&z>.5)mandala(g,x,y,r,0,amp,petals,(1-v)*ease(2*z-1)); // the flower closes, then what the sphere holds comes up out of the dark
+   else if(volume){
+     const treble=motion.matches?0:shimmer()*surface()[3],risen=tour?ease(1-2*z):1;
+     if(risen>.995)volume.render(g,x,y,r,ms*.001,amp,light,treble);
+     else{
+       if(depths?.canvas.width!==w||depths.canvas.height!==h)depths=layer(w,h);
+       depths.clearRect(0,0,w,h);volume.render(depths,x,y,r,ms*.001,amp,light,treble);
+       g.save();g.globalCompositeOperation='lighter';g.globalAlpha=risen;g.drawImage(depths.canvas,0,0);g.restore();
+     }
+   }
    else if(study)animateSeal(g,x,y,r,study.mode,ms*.001,amp,1-v,seal,halo);
    else{
      if(union<1)mandala(g,x,y,r,0,amp,petals,(1-v)*z*(1-union));
@@ -570,13 +586,17 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
      }
      
      if(retreat&&goal!==1)retreat=null;
+     if(approach&&goal!==0)approach=null;
      if(retreat){
        retreat.elapsed+=dt;
        const progress=motion.matches?1:Math.min(1,retreat.elapsed/1650);
        zoom=mix(retreat.from,1,progress);
        dirty=true;
        if(progress===1)retreat=null;
-     }else zoom=step(zoom,goal,.004);
+     }else if(approach){
+       approach.elapsed+=dt;zoom=mix(approach.from,0,Math.min(1,approach.elapsed/3600));dirty=true;
+       if(approach.elapsed>=3600)approach=null;
+     }else zoom=step(zoom,goal,.003);
    }
    reading=step(reading,page?1:0,.0038);
    const quiet=volume?.silent&&!page&&goal===0&&zoom<.5?1:0,before=still;
@@ -594,7 +614,7 @@ export function createLens({stage,language,blocked,hit,motion,surface,signal,shi
        if(!restSince)restSince=ms;
        const waited=ms-restSince,first=wrap(turn);
        for(let i=0;i<6;i++)if(waited>500+i*380&&!explored.has((first+i)%6)){explored.add((first+i)%6);dirty=true}
-       if(waited>3500){completed=true;goal=0;dirty=true}
+       if(waited>3500){completed=true;goal=0;approach={from:zoom,elapsed:0};dirty=true}
      }
    }
    for(let i=0;i<6;i++)petals[i]=step(petals[i],preview||explored.has(i)?1:0,.004);

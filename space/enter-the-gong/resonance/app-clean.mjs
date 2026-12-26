@@ -1,7 +1,7 @@
-import {pathFor,init,settings,remember,pageId} from '/routes.mjs?v=20261224180130138';
-import {look,watchLook} from './look.mjs?v=20261224180130138';
-import {gongVoice} from './touch-sound.mjs?v=20261224180130138';
-import {touchField} from '../monument/touch-field.mjs?v=20261224180130138';
+import {pathFor,init,settings,remember,pageId} from '/routes.mjs?v=20261226031438837';
+import {look,watchLook} from './look.mjs?v=20261226031438837';
+import {gongVoice} from './touch-sound.mjs?v=20261226031438837';
+import {touchField} from '../monument/touch-field.mjs?v=20261226031438837';
 
 const $=s=>document.querySelector(s);
 const words={
@@ -170,7 +170,7 @@ async function play(){
  wanted=true;const token=++serial;retire();playing=false;$('#error').textContent='';
  try{
  if(!listener){
- listener=new (window.AudioContext||window.webkitAudioContext)();
+ listener=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'balanced'});
  meter=listener.createAnalyser();meter.fftSize=1024;samples=new Uint8Array(meter.fftSize);output=listener.createGain();output.gain.value=loudness()*(1-.97*quietness);meter.connect(output).connect(listener.destination);
  }
  if(score==='pulse'){await heartbeat(listener,token);return}
@@ -247,7 +247,7 @@ function bindGate(doc){
 motion.onchange=()=>{paused=motion.matches;labels();dirty=true};
 addEventListener('pagehide',stop);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
-import {performance as facts} from '../monument/public-program.mjs?v=20261224180130138';
+import {performance as facts} from '../monument/public-program.mjs?v=20261226031438837';
 const textBank={
  ko:['기억의 바다','아홉 개의 존재','침묵의 석주','사건의 지평선','공의 의식','수면을 눌러 공연 정보 보기','빛을 선택하세요','석주를 선택하세요','구체를 길게 눌러 귀일','다시 바다로','움직임','울림','라이브 디렉션','작품','철학','몸','소리','기록','관람','이전','다음'],
  en:['Sea of Memory','The Nine','Silent Monoliths','Event Horizon','Ritual of the Gong','Tap the water for show details','Choose a light','Choose a stone','Hold the sphere to return to one','Back to the sea','Movement','Resonance','Live direction','Work','Philosophy','Body','Sound','Archive','Visit','Previous','Next'],
@@ -384,10 +384,10 @@ function drawTide(ctx,w,h){
 
 function gate(){
  const f=document.createElement('iframe');frame=f;f.style.opacity='0';
- f.title=L[5];f.src='../monument/index.html?v=20261224180130138';
+ f.title=L[5];f.src='../monument/index.html?v=20261226heart2';
  f.onload=()=>{
    const doc=f.contentDocument;if(!doc)return;
-   doc.querySelector('#lang').addEventListener('change',e=>remember(e.target.value));bindGate(doc);f.style.opacity='1';const entryLink=doc.querySelector('.entry');
+   doc.querySelector('#lang').addEventListener('change',e=>remember(e.target.value));bindGate(doc);f.style.opacity='1';if(!mounted&&!warming){warming=true;setTimeout(()=>{if(!mounted)prepareLens()},250)}const entryLink=doc.querySelector('.entry');
    if(!entryLink){location.assign(f.contentWindow.location.href);return}
    doc.addEventListener('click',ev=>{
      const a=ev.target.closest('a');if(!a)return;
@@ -396,7 +396,8 @@ function gate(){
        const chapter=Math.max(0,keys.indexOf(doc.querySelector('.foyer').dataset.chapter));
        lang=doc.querySelector('#lang').value;
        gateTools=null;if(wanted&&!playing)play();
-       doc.querySelector('.foyer').dataset.crossing='gather';
+       const foyer=doc.querySelector('.foyer'),starlit=foyer.classList.contains('starlit');if(starlit&&wanted){const b=entryLink.getBoundingClientRect();strike((b.left+b.width/2)/doc.documentElement.clientWidth,false,{power:.55,rate:.5,hz:300,deep:true})}
+       foyer.dataset.crossing='gather';if(starlit)f.dataset.bloom='';
        move(id,chapter);
      }else if(!a.dataset.chapter&&!a.hash){a.target='_top'}
    },true);
@@ -412,7 +413,7 @@ function read(){
  const a=$(['#work','#show','#visit'][i]);a.textContent=L[i];a.href=pathFor(r)});
 
  $('#all').href='/';$('#all').textContent='← '+L[7];
- if(frame){const old=frame;frame=null;old.style.pointerEvents='none';old.style.transition=motion.matches?'none':'opacity 3s ease-in-out .8s';old.style.opacity=0;setTimeout(()=>old.remove(),motion.matches?0:4050)}
+ if(frame){const old=frame;frame=null;old.style.pointerEvents='none';old.style.transition=motion.matches?'none':old.hasAttribute('data-bloom')?'opacity 2.2s ease-in-out 1.75s':'opacity 3s ease-in-out .8s';old.style.opacity=0;setTimeout(()=>old.remove(),motion.matches?0:4050)}
  id=0;j=Math.max(0,keys.indexOf(p.get('chapter')));
 if(p.get('gate')==='1'){gate();wake();voice?.mix?.();return}
  buttons.forEach((b,i)=>b.textContent=L[12+i]);
@@ -424,7 +425,7 @@ let loading=false;
 async function setup(){
  if(loading)return;loading=true;
  try{
-   const {create}=await import('./space.mjs?v=20261224180130138');engine=create($('#view'));engine.space(id);engine.id=id;
+   const {create}=await import('./space.mjs?v=20261226031438837');engine=create($('#view'));engine.space(id);engine.id=id;
    plate=touchField();plate.ready.then(()=>dirty=true);requestAnimationFrame(draw);
  }catch(e){$('#error').textContent=L[19];console.error(e)}
 }
@@ -464,9 +465,9 @@ addEventListener('keydown',e=>{
  }
 });
 const portalCSS="body .foyer .entrance{align-self:start;margin-top:clamp(8px,4svh,50px);padding:0;max-width:min(42vw,32rem);text-shadow:0 2px 14px #180e14}\nbody .foyer .entrance h1{font-size:clamp(52px,7vw,108px);margin:0 0 .22em}\nbody .foyer .entrance h1:is(:lang(en),:lang(ru)){font-size:clamp(30px,4.4vw,75px)}\nbody .foyer .performance-facts{grid-template-columns:repeat(2,minmax(0,1fr))}\nbody .foyer .performance{max-width:360px;display:none}\nbody .foyer .entry{position:absolute;z-index:5;left:var(--gate-x,72.4%);top:var(--gate-y,64.7%);transform:translate(-50%,-50%);width:clamp(50px,6vmax,90px);height:clamp(50px,6vmax,90px);padding:0;border-radius:50%;cursor:pointer;font-size:0!important;color:transparent!important;user-select:none;overflow:hidden;touch-action:manipulation}\nbody .foyer .entry:hover,body .foyer .entry:focus-visible{box-shadow:0 0 26px #ffcd8180}\nbody .foyer .entry:after,body .foyer .entry:before{display:none}\nbody .foyer .arrival-actions{position:absolute;left:var(--gutter);bottom:calc(82px + env(safe-area-inset-bottom))}\nbody .foyer[data-crossing] :is(.landscape,.dust){transform:scale(1.95);transition:transform 3.6s cubic-bezier(.34,.02,.35,1)}\nbody .foyer[data-crossing] .threshold-veil{opacity:.46;transition:opacity 2.8s}\nbody .foyer[data-crossing] :is(.top,.entrance,.chapters){transition:opacity .9s}\n@media(max-width:760px){\n body .foyer .entrance{max-width:63vw;margin-top:3svh}\n body .foyer .performance-facts dd{font-size:13px}\n body .foyer .work-name{font-size:10px;margin-bottom:8px}\n body .foyer .arrival-actions{bottom:calc(68px + env(safe-area-inset-bottom))}\n}\n@media(max-height:640px){\n body .foyer .entrance{margin-top:10px}\n body .foyer .entrance h1{font-size:38px}\n body .foyer .performance{padding-top:6px}\n body .foyer .performance-facts{gap:3px}\n body .foyer .performance-facts dt{font-size:10px}\n body .foyer .performance-facts dd{font-size:11px}\n}\n@media(max-height:490px){body .foyer .performance-facts{display:none}body .foyer .arrival-actions{left:auto;right:var(--gutter);bottom:69px}}\n@media(prefers-reduced-motion:reduce){body .foyer[data-crossing] :is(.landscape,.dust){transform:none}}\n";
-import {createGongMix,scoreKey} from '../theme-review/gong.mjs?v=20261224180130138';
-import {limits,initial} from '../rooms/sound-settings.mjs?v=20261224180130138';
-const endpoint='../monument/resonance.json?v=20261224180130138';
+import {createGongMix,scoreKey} from '../theme-review/gong.mjs?v=20261226clean';
+import {limits,initial} from '../rooms/sound-settings.mjs?v=20261226031438837';
+const endpoint='../monument/resonance.json?v=20261226031438837';
 let formation=10;
 let revision=-1,modified=false,refreshEditor=()=>{},gong={...initial},strikeContext,gongMix,preparing,epoch=0;
 const changed=()=>{modified=true;const msg=$('#surface output');if(msg)msg.textContent='저장 전'};
@@ -482,7 +483,7 @@ async function strike(at=.5,preview=false,touch){
  if(!wanted&&!preview)return;
  const current=epoch;
  try{
-   strikeContext??=listener?.state==='running'?listener:new (window.AudioContext||window.webkitAudioContext)();
+   strikeContext??=listener?.state==='running'?listener:new (window.AudioContext||window.webkitAudioContext)({latencyHint:'balanced'});
    const ctx=strikeContext;
    const run=ctx.resume();
    preparing??=fetch('../theme-review/audio/giant-gong-long.mp3').then(r=>{
@@ -508,7 +509,7 @@ async function updateMix(){
    const data=await r.json();
    if(data.revision<=revision||modified)return;
    if(data.revision===0){
-     const saved=await fetch('../monument/gong-settings.json?v=20261224180130138',{cache:'no-store'}).then(r=>r.json());
+     const saved=await fetch('../monument/gong-settings.json?v=20261226031438837',{cache:'no-store'}).then(r=>r.json());
      data.settings.gong=saved.settings;
    }
    if(data.revision<=revision||modified)return;
@@ -529,42 +530,117 @@ function installPortal(doc){
  function halo(doc,entry,gate){
  const field=doc.createElement('canvas');
  field.className='orb-field';field.setAttribute('aria-hidden','true');
- field.width=field.height=416;entry.replaceChildren(field);
+ field.width=field.height=720;entry.replaceChildren(field);
  const labels={ko:'공간 입장',en:'Enter',ja:'入場','zh-Hans':'进入',ru:'Войти'};
  const update=()=>entry.setAttribute('aria-label',labels[doc.querySelector('#lang').value]||labels.en);
  update();doc.querySelector('#lang').addEventListener('change',update);
  const c=field.getContext('2d'),win=doc.defaultView;
  const reduced=win.matchMedia('(prefers-reduced-motion: reduce)');
  const tau=2*Math.PI;
- let hover=0,last=-100,id;
+let hover=0,last=-100,id,turned=0,spun=0,px,py,vx=0,vy=0,trip=null,seat=null,landed=0,heat=0;
+ // The light is a small dark gong. Two currents of gold lie on its skin from pole to pole, so its turning can be seen; a bead runs round it in front and behind.
+ const {sin,cos,PI,min,max,exp,hypot}=Math,clamp1=v=>max(0,min(1,v)),soft=v=>{v=clamp1(v);return v*v*v*(v*(v*6-15)+10)};
+ let grainSeed=9;const chance=()=>((grainSeed=(Math.imul(grainSeed,1664525)+1013904223)>>>0)/4294967296);
+ const skin=Array.from({length:3000},(_,i)=>{const lat=Math.asin(1.96*chance()-.98),v=chance()+chance()+chance()-1.5,free=i%7===0,edge=Math.abs(v);
+   return [lat,free?chance()*tau:(i%2)*PI+1.9*sin(lat)+v*(.62+.5*cos(lat)),free?.22+.3*chance():(.30+.70*exp(-edge*edge*9.))*(.5+.5*chance()),i%41===0]});
+ const drift=Array.from({length:620},()=>[chance()*tau,chance(),chance()*4,chance()]);
+ // What the figure's own light needs to take the gold over, grain for grain, when it is touched.
+ const coil={skin,turn:.6,tilt:.42,lean:-.36};gate.orbCoil=()=>coil;
+ // It begins as a small far thing inside the hole in the rock. It comes to us in a straight line over the sand, very slowly, and is only as large as it is near.
+ // Near us it comes loose into gold dust, and the dust goes up into the figure's chest and gathers there again: he carries it as his heart.
+ const FAR=.24,JOURNEY=13,LOOSE=9.5,GATHERED=5.7,nearest=()=>gate.clientHeight<520?1.05:gate.clientWidth<760?1.45:1.2;
+ // An even pace, taken up and laid down so gradually that neither can be noticed.
+ const pace=[0];for(let i=1;i<=400;i++){const k=(i-.5)/400;pace.push(pace[i-1]+soft(k/.42)*(1-soft((k-.50)/.50)))}
+ const along=k=>{const x=clamp1(k)*400,i=min(399,Math.floor(x));return (pace[i]+(pace[i+1]-pace[i])*(x-i))/pace[400]};
+ let air=1,dusk=1,nearby=0;
+ function stand(size,inside){ // the place to touch never gets smaller than a fingertip
+   const box=inside?max(46/max(1,entry.offsetWidth),size):max(1,size);entry.orbScale=size/box;entry.style.transform=`translate(-50%,-50%) scale(${box.toFixed(4)})`;field.style.transform=`scale(${entry.orbScale.toFixed(4)})`;
+   // drawn at the size it is seen, so that fine gold does not flicker while it is far
+   const px=entry.offsetWidth*3.2*size*min(3,win.devicePixelRatio||1),fit=min(880,max(96,Math.ceil(px*1.12/48)*48));if(fit&&fit!==field.width){field.width=field.height=fit;last=-100}
+ }
+ function place(x,y){entry.style.left=x+'px';entry.style.top=y+'px'}
+ function carry(){ // held in the chest, wherever the body turns
+   const h=gate.orbHeart?.();if(!h)return false;
+   place(h.x,h.y);stand(h.r/(entry.offsetWidth*(gate.clientWidth<760?.4406:.408)||1),true);heat=.25+.75*h.beat;entry.orbNear=.45;entry.orbAir=0;return true;
+ }
+ function travel(ms){
+   if(gate.dataset.crossing){trip=null;return}
+   if(!gate.classList.contains('starlit')&&ms>6000&&!gate.querySelector('.star')){entry.style.left=entry.style.top='';stand(1);return} // the still evening, without the figure
+   if(reduced.matches){entry.orbLoose=99;entry.orbHeld=1;if(!carry())stand(FAR);return}
+   if(!gate.classList.contains('risen')){entry.orbAir=air*dusk;entry.orbNear=0;entry.orbHeld=1;stand(FAR);const b=entry.getBoundingClientRect();if(b.width)seat={x:b.left+b.width/2,y:b.top+b.height/2};return}
+   if(landed&&carry())return;
+   if(!trip){if(!seat){landed=1;entry.orbLoose=99;entry.orbHeld=1;return}trip={at:ms,...seat}}
+   const t=(ms-trip.at)/1000,near=nearest(),loose=t-LOOSE;
+   trip.end??=(()=>{entry.style.left=entry.style.top='';const b=entry.getBoundingClientRect();return {x:b.left+b.width/2,y:b.top+b.height/2}})();
+   // Its size grows by the same share every moment, and its place on the screen follows from its size, as with anything that approaches.
+   const k=clamp1(t/JOURNEY),u=along(k),size=FAR*Math.pow(near/FAR,u),w=(size-FAR)/(near-FAR),sway=entry.offsetWidth*.05*size*sin(t*.5)*sin(PI*u),bob=entry.offsetWidth*.045*size*sin(t*.72)*sin(PI*u);
+   const x=trip.x+(trip.end.x-trip.x)*w+sway,y=trip.y+(trip.end.y-trip.y)*w+bob;
+   air=1-soft(u*1.7);dusk=1-soft((t-2.5)/6.5);heat=.5*soft((loose+1.2)/1.2);
+   entry.orbLoose=loose;entry.orbFrom={x,y,r:entry.offsetWidth*size*(gate.clientWidth<760?.4406:.408)};
+   gate.dataset.orb=(soft(u*4)*(1-soft(loose/3.4))).toFixed(3);
+   if(loose<.9){place(x,y);stand(size);entry.orbAir=air*dusk;entry.orbNear=soft((w-.60)/.22);entry.orbHeld=1-soft(loose/.9)*.35;field.style.opacity=1-soft(loose/.45)}
+   else{if(!trip.inside){trip.inside=true;px=undefined;vx=vy=0}carry();entry.orbHeld=soft((loose-2.6)/3);field.style.opacity=soft((loose-GATHERED+.5)/1.1)}
+   if(loose>=GATHERED-.5&&!trip.down){trip.down=true;gate.dispatchEvent(new win.CustomEvent('gong:landed'))}
+   if(loose>=GATHERED+1){landed=1;entry.orbLoose=99;entry.orbHeld=1;field.style.opacity='';gate.dataset.orb='0'}
+ }
  function paint(ms){
    if(!entry.isConnected||!gate.isConnected||!win.frameElement?.isConnected)return;
    if(!reduced.matches)id=win.requestAnimationFrame(paint);
-   if(ms-last<33&&!reduced.matches)return;
-   last=ms;
-   const t=reduced.matches?0:ms*.001;
+   travel(ms);
+   if(ms-last<(trip&&!landed?12:30)&&!reduced.matches)return;
+   const step=min(.12,max(.001,(ms-last)*.001)),box=entry.getBoundingClientRect(),k=416/max(1,box.width*3.2*(entry.orbScale||1));
+   if(px!==undefined&&box.width){const s=1-exp(-step*6);vx+=((box.left+box.width/2-px)*k/step-vx)*s;vy+=((box.top+box.height/2-py)*k/step-vy)*s}px=box.left+box.width/2;py=box.top+box.height/2;
+   const rush=reduced.matches?0:min(1,hypot(vx,vy)/200),lagX=-vx*.42,lagY=-vy*.42,cut=min(1,170/max(1,hypot(lagX,lagY))),pace=(gate.dataset.orbitSpeed??100)/100,bell=gate.gongLevel?.()||0;
+   turned+=step*(1+1.6*rush)*pace;spun+=step*(.95+1.5*heat+.9*rush+.7*bell+.5*hover)*pace;last=ms;
+   const t=reduced.matches?0:turned,a0=reduced.matches?.6:spun;
    hover+=((entry.matches(':hover,:focus-visible')?1:0)-hover)*.12;
-   const r=208*(gate.clientWidth<760?.205:.19);
-   c.setTransform(1,0,0,1,208,208);c.clearRect(-208,-208,416,416);
-   c.globalCompositeOperation='lighter';
-   const glow=c.createRadialGradient(0,0,r*.78,0,0,r*2.6);
-   glow.addColorStop(0,'#ffb45100');glow.addColorStop(.16,'#ffb45152');glow.addColorStop(1,'#ffa53000');
+   const r=208*(gate.clientWidth<760?.27:.25),lit=1+.5*heat+.5*bell+.3*hover,q0=field.width/416;
+   c.setTransform(q0,0,0,q0,field.width/2,field.width/2);c.clearRect(-208,-208,416,416);
+   const tilt=.42+.10*sin(t*.31),lean=-.36+.08*sin(t*.23);Object.assign(coil,{turn:a0,tilt,lean});const ct=cos(tilt),st=sin(tilt),cl=cos(lean),sl=sin(lean);
+   // a point of the turning body as the eye sees it: x, y, and how near
+   const see=(X,Y,Z)=>{const y=Y*ct-Z*st,z=Y*st+Z*ct;return [X*cl-y*sl,X*sl+y*cl,z]};
+   c.globalCompositeOperation='source-over';
+   const glow=c.createRadialGradient(0,0,r*.9,0,0,r*3.1);
+   glow.addColorStop(0,`rgba(255,190,104,${min(.62,.40*lit)})`);glow.addColorStop(.22,`rgba(255,170,80,${min(.34,.20*lit)})`);glow.addColorStop(1,'rgba(255,160,48,0)');
    c.fillStyle=glow;c.fillRect(-208,-208,416,416);
-   for(let i=0;i<950;i++){
-     const a=i*2.39996+t*(.34+.08*(i%4)),q=(i*.61803+t*.09)%1;
-     const f=Math.sin(q*Math.PI),z=Math.sin(a*3-t*.65+q*3);
-     const rad=r*(1.04+q*q*(1.4+.4*hover)+.13*z+.08*Math.sin(6*a+t)+.09*Math.sin(t*1.6));
-     const x=Math.cos(a)*rad,y=Math.sin(a)*rad;
-     const size=(i%17?1.4:3.1)*(.75+f*.6);
-     c.fillStyle=i%6?'#ffcc7d':'#fff5dc';c.globalAlpha=f*(.34+.22*Math.cos(4*a-t*2)+hover*.22);
-     c.fillRect(x,y,size,size);
+   c.globalCompositeOperation='lighter';
+   // sand drawn round it, streaming behind when it moves
+   for(let i=0;i<620;i++){
+     const [a1,q1,g1]=drift[i],a=a1+t*(.62+.10*g1),q=(q1+t*.09)%1,f=sin(q*PI),z=sin(a*3-t*.65+q*3);
+     const rad=r*(1.10+q*q*(1.25+.4*hover)+.09*z+.05*sin(6*a+t)),drag=(.25+.75*rush)*rush*cut*q*(i%5?.8:1.25);
+     const x=cos(a)*rad*(1+.35*rush*q)+lagX*drag,y=sin(a)*rad*(1+.35*rush*q)+lagY*drag,size=(i%17?1.2:2.6)*(.7+f*.6);
+     c.fillStyle=i%6?'#ffcc7d':'#fff5dc';c.globalAlpha=min(1,f*(.30+.22*cos(2*a-t*2)+hover*.2+.25*rush)*lit);
+     c.fillRect(x-size/2,y-size/2,size,size);
    }
-   c.globalAlpha=.68;c.strokeStyle='#ffeaba';c.lineWidth=1.6;
-   c.beginPath();c.arc(0,0,r*1.04,0,tau);c.stroke();
+   const belt=(front)=>{ // the bead and the thread it leaves behind
+     const n=64;for(let i=0;i<n;i++){const b=a0*1.55-i*.062,p=see(cos(b)*r*1.52,0,sin(b)*r*1.52);if((p[2]>0)!==front)continue;
+       const f=1-i/n,size=(i?1.1+1.5*f:4.6)*(1+.7*air)*(1+.22*p[2]/r);c.globalAlpha=min(1,(i?.85*f*f:1)*(front?1:.55)*lit);c.fillStyle=i<3?'#fffaf0':'#ffd592';c.beginPath();c.arc(p[0],p[1],size/2,0,tau);c.fill()}
+     c.globalAlpha=.20*lit;c.strokeStyle='#ffdca0';c.lineWidth=.8;c.beginPath();let on=false;for(let i=0;i<=72;i++){const b=i*tau/72,p=see(cos(b)*r*1.52,0,sin(b)*r*1.52);if((p[2]>0)===front){on?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]);on=true}else on=false}c.stroke();
+   };
+   belt(false);
+   // The figure's own canvas holds the dark of it, so that the figure can stand between us and it while it is far. Only the gold is drawn here.
+   const hosted=gate.orbHost&&!reduced.matches&&gate.classList.contains('starlit');
+   if(hosted){c.globalCompositeOperation='destination-out';c.globalAlpha=1;c.fillStyle='#000';c.beginPath();c.arc(0,0,r*1.02,0,tau);c.fill()}else{
+   c.globalCompositeOperation='source-over';c.globalAlpha=1;
+   const dark=c.createRadialGradient(-r*.30,-r*.36,r*.08,0,0,r*1.03);dark.addColorStop(0,'#3b2017');dark.addColorStop(.5,'#170c0b');dark.addColorStop(.9,'#070405');dark.addColorStop(1,'#2c160c');
+   c.fillStyle=dark;c.beginPath();c.arc(0,0,r*1.02,0,tau);c.fill();
+   }
+   c.globalCompositeOperation='lighter';
+   for(const [lat,lon,w,big] of skin){
+     const b=lon+a0,cy=cos(lat),p=see(cos(b)*cy*r*.97,sin(lat)*r*.97,sin(b)*cy*r*.97),n=p[2]/r;if(n<.02)continue;
+     const size=(big?2.5:1.45)*(.6+.5*n);c.globalAlpha=min(1,w*(.16+1.35*n)*(big?1.5:1.)*lit);c.fillStyle=big?'#fff3d8':'#ffc476';c.fillRect(p[0]-size/2,p[1]-size/2,size,size);
+   }
+   // the edge catches the evening on one side only
+   const rim=c.createLinearGradient(-r*.8,-r*.8,r*.8,r*.8);rim.addColorStop(0,'rgba(255,232,186,.95)');rim.addColorStop(.45,'rgba(255,190,110,.42)');rim.addColorStop(1,'rgba(255,170,90,.12)');
+   c.globalAlpha=min(1,.8*lit);c.strokeStyle=rim;c.lineWidth=1.3;c.beginPath();c.arc(0,0,r*1.02,0,tau);c.stroke();
+   c.globalAlpha=min(1,.5*lit);const inner=c.createRadialGradient(0,0,r*.72,0,0,r*1.02);inner.addColorStop(0,'rgba(255,160,70,0)');inner.addColorStop(1,'rgba(255,170,84,.42)');c.fillStyle=inner;c.beginPath();c.arc(0,0,r*1.02,0,tau);c.fill();
+   belt(true);
    c.globalAlpha=1;
  }
  function restart(){win.cancelAnimationFrame(id);paint(performance.now())}
- reduced.addEventListener('change',restart);restart();
+ reduced.addEventListener('change',restart);gate.addEventListener('gong:still',restart);restart();
+ // The moment the sand rises it sets out from where it stands, before anything is drawn at the far end.
+ new win.MutationObserver(()=>{if(reduced.matches)restart();else if(!trip&&!landed&&gate.classList.contains('risen'))travel(performance.now())}).observe(gate,{attributes:true,attributeFilter:['class']});
 }
 
 
@@ -572,20 +648,24 @@ function installPortal(doc){
  const styles=doc.createElement('style');
  styles.textContent=portalCSS+`
  body .foyer .chapters{display:none!important}
- body .foyer .entry{overflow:visible!important;background:none!important;border:none!important;box-shadow:0 0 22px #ffad424d}
- body .foyer .entry .orb-field{position:absolute;inset:-110%;width:320%;height:320%;max-width:none;pointer-events:none;mix-blend-mode:screen}
+ body .foyer .entry{overflow:visible!important;background:none!important;border:none!important;box-shadow:none!important}
+ body .foyer .entry .orb-field{position:absolute;inset:-110%;width:320%;height:320%;max-width:none;pointer-events:none}
  body .foyer[data-crossing] .entry{opacity:0;transition:opacity .6s}
+ body .foyer.starlit[data-crossing] .entry{opacity:0;transition:opacity .16s}
  `;doc.head.append(styles);
  const hit=e=>{
    if(e.target.closest('a,button,input,select,label,summary')||gate.dataset.crossing)return;
    strike(e.clientX/doc.documentElement.clientWidth);
  };
  gate.addEventListener('click',hit);
+ // The figure of stars rings the same gong, and glows with it.
+ gate.addEventListener('gong:star',e=>{if(!gate.dataset.crossing)strike(e.detail.at,false,e.detail.touch)});
+ gate.gongLevel=()=>wanted&&gongMix?gongMix.level():0;
 }
 
-import {createLens} from './lens-clean.mjs?v=20261224180130138';
+import {createLens,prepareLens} from './lens-clean.mjs?v=20261226coil3';
 const lensMode=true;
-let mounted=false;
+let mounted=false,warming=false;
 function mountLens(){
  if(mounted)return;
  mounted=true;

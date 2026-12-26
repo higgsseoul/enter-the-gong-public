@@ -1,6 +1,6 @@
-import {pathFor,init,settings,remember,pageId} from '/routes.mjs?v=20261224180130138';
-import { launchJourney } from './journey.mjs?v=20261224180130138';
-import { performance } from './public-program.mjs?v=20261224180130138';
+import {pathFor,init,settings,remember,pageId} from '/routes.mjs?v=20261226031438837';
+import { launchJourney } from './journey.mjs?v=20261226031438837';
+import { performance } from './public-program.mjs?v=20261226031438837';
 
 const translations = {
   ko: ['귀일','RETURN TO ONE','3D 공간','작품','공연','관람','언어','장면 선택','혼돈','공백','연결','귀일','입장 공간음','이 브라우저에서 공간음을 켤 수 없습니다.'],

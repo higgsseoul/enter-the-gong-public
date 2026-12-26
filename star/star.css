@@ -1,0 +1,15 @@
+/* the figure of stars stands in for the sunset; if it cannot be shown the sunset returns */
+.foyer>.star{position:absolute;inset:0;width:100%;height:100%;touch-action:none;outline:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;z-index:-1!important;display:none}
+.foyer.starlit>.star{display:block;animation:star-in .9s ease-out}@keyframes star-in{from{opacity:0}}
+/* the still picture is framed as the living one is, so that one can take over from the other unseen */
+.foyer>img.landscape{object-position:78.6% 50%}@media(min-aspect-ratio:9/8){.foyer>img.landscape{object-position:100% 50%}}
+/* the light waits in the stone gate; when the sand rises it comes down to the near ground */
+body .foyer.starlit .entry{transition:opacity .6s}
+.foyer.risen{--gate-x:50%!important;--gate-y:calc(100% - 76px - env(safe-area-inset-bottom))!important}
+.foyer.starlit{background:#02040a;-webkit-user-select:none;user-select:none}
+.foyer.starlit>.dust{display:none!important}
+.foyer.starlit>.threshold-veil{pointer-events:none;background:none}
+body .foyer.starlit .entrance{pointer-events:none}body .foyer.starlit .entrance :is(a,button){pointer-events:auto}
+body .foyer.starlit{isolation:isolate}
+body .foyer.starlit::before,body .foyer.starlit::after{display:none!important}
+.foyer>.star{transition:opacity .6s}.foyer:has(.top [aria-expanded=true])>.star{opacity:.28}

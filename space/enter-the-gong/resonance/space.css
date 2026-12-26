@@ -113,7 +113,7 @@ body,body header,body header *,#stage,#stage *{-webkit-user-select:none;user-sel
 @font-face{font-family:Tide;src:url(/core/spatial/type/gowunbatang-rest.woff2);unicode-range:U+AC00-D7A3}
 @font-face{font-family:Tide;src:url(/core/spatial/type/gowunbatang.woff2)}
 #stoneIndex[hidden],#waterText[hidden]{display:none!important}
-#waterText{position:absolute;z-index:2;inset:46% 0 0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:none;text-align:center;outline:none;color:#ffebd4;font:16px/1.9 Tide,var(--han);text-shadow:0 1px 8px #000;padding:9svh max(9vw,calc(50% - 260px)) 85px;word-break:keep-all;overflow-wrap:anywhere;background:linear-gradient(transparent,#06040891 24%,#06040852);mask-image:linear-gradient(transparent,black 13%);animation:surfaceIn 1.4s ease both}
+#waterText{position:absolute;z-index:2;inset:46% 0 0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:none;text-align:center;outline:none;color:#ffebd4;font:16px/1.9 Tide,var(--han);text-shadow:0 1px 8px #000;padding:9svh max(9vw,calc(50% - 260px)) 128px;word-break:keep-all;overflow-wrap:anywhere;background:linear-gradient(transparent,#06040891 24%,#06040852);mask-image:linear-gradient(transparent,black 13%,black calc(100% - 104px),transparent calc(100% - 52px));animation:surfaceIn 1.4s ease both}
 #waterText h1{font:normal clamp(22px,3.7svh,38px)/1.45 Tide,var(--han);letter-spacing:.28em;margin:0;text-indent:.28em}
 #waterText small{display:block;letter-spacing:.48em;font:10px/2.1 system-ui;letter-spacing:.48em;margin:6px 0 4svh;color:#f4cf9e}
 #waterText h2{font:normal 15px/1.6 Tide,var(--han);letter-spacing:.19em;margin:26px auto 6px;color:#ebc59b}
@@ -230,3 +230,23 @@ body,body header,body header *,#stage,#stage *{-webkit-user-select:none;user-sel
  #backStones::before{animation:riseHint 3.4s ease-in-out infinite}
  @keyframes riseHint{50%{transform:translateY(-4px) rotate(45deg);opacity:.56}}
 }
+
+/* While people stand on the horizon the sphere steps back and the words move up to them. */
+#seaLens{transition:opacity 1.6s}
+.people-shown #seaLens{opacity:.5}
+.people-shown #waterText{padding-top:5svh}
+
+/* The sound button keeps its own corner: nothing runs under it, and it stays on the screen when the phone is turned. */
+.ring-mode #tools{position:static}
+@media(max-width:580px){#study.fusion:not([hidden]):not(:lang(en),:lang(ru)){width:68vw;left:55%}}
+@media(max-height:480px){
+ #orbitUI{left:50%;right:auto;transform:translateX(-50%);width:min(56vw,430px);background:radial-gradient(ellipse,#090509aa,transparent 73%)}
+ #orbitUI .toggle,#orbitUI .more{display:inline-block;margin:0;vertical-align:middle}
+ #orbitUI .chapter button{min-height:40px}
+}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes wordsIn{from{opacity:0}}
+ #study:not([hidden]),#stage #backStones:not([hidden]),#orbitUI:not([hidden]){animation:wordsIn 1.5s ease both}
+}
+@media(min-width:700px){#waterText{-webkit-mask-image:linear-gradient(transparent,black 13%,black calc(100% - 64px),transparent calc(100% - 10px));mask-image:linear-gradient(transparent,black 13%,black calc(100% - 64px),transparent calc(100% - 10px))}}
+@media(max-height:480px){#contents{background:linear-gradient(#0906098c,#090609e0 30%)}}

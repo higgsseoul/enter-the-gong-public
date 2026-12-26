@@ -1,8 +1,8 @@
-import {pathFor,init,settings,remember,pageId} from '/routes.mjs?v=20261224180130138';
-import {createTaegeuk,onDisc} from './taegeuk.mjs?v=20261224180130138';
-import {gongVoice} from './touch-sound.mjs?v=20261224180130138';
-import {look,setLook,validLook,watchLook} from './look.mjs?v=20261224180130138';
-import {valid as validTune} from './tuning-contract.mjs?v=20261224180130138';
+import {pathFor,init,settings,remember,pageId} from '/routes.mjs?v=20261226031438837';
+import {createTaegeuk,onDisc} from './taegeuk.mjs?v=20261226coil';
+import {gongVoice} from './touch-sound.mjs?v=20261226031438837';
+import {look,setLook,validLook,watchLook} from './look.mjs?v=20261226031438837';
+import {valid as validTune} from './tuning-contract.mjs?v=20261226031438837';
 const vertex=`#version 300 es
 precision highp float;
 in vec3 pos;
@@ -170,16 +170,27 @@ const scenes={
 };
 // Three acts. Poses 3 (gathering) and 4 (taegeuk) are one continuous third act.
 const VOID=2,VOID_SECONDS=14;
-export function depthStudy(stage,canvas,language,motion,refresh,seal,halo,formation=()=>10,stillness=()=>0){
- const param=settings().get('depth');
- const spiral=param==='spiral',tae=param==='taegeuk'||spiral,finale=tae&&settings().get('final')==='1';
- const fusion=param==='union'||tae,start=finale?4:fusion?1:Number(param);
- if(![1,2,3,4].includes(start))return null;
- const panel=document.createElement('nav'),title=document.createElement('output');
- panel.id='study';panel.append(title);stage.append(panel);
- if(fusion)panel.className='fusion';
+const read={};
+function grains(id){return read[id]??=load(id).catch(e=>{delete read[id];throw e})}
+async function load(id){
+   const res=await fetch(new URL('./depth/field-'+id+'.png',import.meta.url));
+   if(!res.ok)throw Error('TouchDesigner field '+id);
+   const img=await createImageBitmap(await res.blob(),{colorSpaceConversion:'none'});
+   const raw=document.createElement('canvas');raw.width=640;raw.height=360;
+   const ctx=raw.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0);img.close();
+   const rgba=ctx.getImageData(0,0,640,360).data;
+   const points=new Float32Array(115200*3);
+   for(let i=0;i<115200;i++)for(let j=0;j<3;j++){
+     const off=i*8+j;
+     points[3*i+j]=((rgba[off]*256+rgba[off+4])/65535-.5)/.4;
+   }
+   return points;
+}
+// The sphere's drawing engine takes a moment to start. The first room starts it early, so that a touch is answered without a pause.
+let early=null;
+export function prepareDepth(){
  const buffer=document.createElement('canvas');
- let gl;
+ let gl,figure=null;
  try{
  gl=buffer.getContext('webgl2',{alpha:true,antialias:false,premultipliedAlpha:true,preserveDrawingBuffer:true});
  if(!gl)throw Error('WebGL 2');
@@ -191,7 +202,21 @@ export function depthStudy(stage,canvas,language,motion,refresh,seal,halo,format
  }
  gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
  gl.useProgram(program);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
+  gl.gongProgram=program;figure=createTaegeuk(gl);
  }catch{gl=null}
+ return {buffer,gl,figure};
+}
+export function warmDepth(step){if(step===0)early??=prepareDepth();else if(step===1)early?.figure?.warm();else grains(step+1).catch(()=>{})}
+export function depthStudy(stage,canvas,language,motion,refresh,seal,halo,formation=()=>10,stillness=()=>0){
+ const param=settings().get('depth');
+ const spiral=param==='spiral',tae=param==='taegeuk'||spiral,finale=tae&&settings().get('final')==='1';
+ const fusion=param==='union'||tae,start=finale?4:fusion?1:Number(param);
+ if(![1,2,3,4].includes(start))return null;
+ const panel=document.createElement('nav'),title=document.createElement('output');
+ panel.id='study';panel.append(title);stage.append(panel);
+ if(fusion)panel.className='fusion';
+ const {buffer,gl,figure:readyFigure}=early||prepareDepth();early=null;
+ if(gl){gl.bindVertexArray(null);gl.useProgram(gl.gongProgram)}
  if(!gl&&!fusion){panel.remove();return null}
  const loc=key=>gl?.getUniformLocation(gl.getParameter(gl.CURRENT_PROGRAM),key);
  const camera=loc('camera'),pulse=loc('pulse'),size=loc('size');
@@ -206,7 +231,7 @@ export function depthStudy(stage,canvas,language,motion,refresh,seal,halo,format
  const second=gl?.getAttribLocation(gl.getParameter(gl.CURRENT_PROGRAM),'lotus'),journey=loc('journey');
  gl?.enableVertexAttribArray(attrib);
  const field0=gl&&{program:gl.getParameter(gl.CURRENT_PROGRAM),vao:null};
- const figure=gl&&spiral?createTaegeuk(gl):null;
+ const figure=gl&&spiral?readyFigure:null;
  let form=0,before0=false,seen={x:0,y:0,r:1,tilt:0};
  const onFigure=()=>figure&&mode===4&&form>.35&&collapse<.05;
  const locate=e=>{const b=canvas.getBoundingClientRect(),k=canvas.width/b.width; // the scene is laid out in canvas pixels
@@ -270,17 +295,7 @@ export function depthStudy(stage,canvas,language,motion,refresh,seal,halo,format
    buttons.forEach((b,i)=>{b.setAttribute('aria-pressed',String(act===i+1&&!opening));b.setAttribute('aria-label',labels[i])});
  }
  async function field(id){
-   const res=await fetch(new URL('./depth/field-'+id+'.png',import.meta.url));
-   if(!res.ok)throw Error('TouchDesigner field '+id);
-   const img=await createImageBitmap(await res.blob(),{colorSpaceConversion:'none'});
-   const raw=document.createElement('canvas');raw.width=640;raw.height=360;
-   const ctx=raw.getContext('2d');ctx.drawImage(img,0,0);img.close();
-   const rgba=ctx.getImageData(0,0,640,360).data;
-   const points=new Float32Array(115200*3);
-   for(let i=0;i<115200;i++)for(let j=0;j<3;j++){
-     const off=i*8+j;
-     points[3*i+j]=((rgba[off]*256+rgba[off+4])/65535-.5)/.4;
-   }
+   const points=await grains(id);
    const v=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,v);gl.bufferData(gl.ARRAY_BUFFER,points,gl.STATIC_DRAW);
    return v;
  }
@@ -319,9 +334,9 @@ export function depthStudy(stage,canvas,language,motion,refresh,seal,halo,format
  function sounding(e,p){
    if(mode===VOID)return;
    const reach=p?Math.min(1,Math.hypot(...p)):.4;
-   // Chaos answers rough and short. The figure answers on G at its centre and on D near its rim, clear and long.
-   const touch=mode===1?{power:.8,rate:2,hz:620,rough:true}
-     :{power:p?.78:.5,rate:reach>.62?1.5:1,hz:1100*Math.pow(4.4,reach),clear:!!p},at=e.clientX/innerWidth;
+   // Nothing cracks. Chaos grinds; the figure answers with a low G at its centre and a low D near its rim.
+   const touch=mode===1?{power:.8,rate:1.5,hz:620,rough:true}
+     :{power:p?.85:.6,rate:reach>.62?.75:.5,hz:420*Math.pow(2,reach),deep:true},at=e.clientX/innerWidth;
    if(gongVoice.ready())gongVoice.strike(at,touch);else owed=[at,touch];
  }
  const zoom=v=>{eye=Math.min(4.9,Math.max(1.5,v));refresh()};
@@ -345,8 +360,8 @@ export function depthStudy(stage,canvas,language,motion,refresh,seal,halo,format
    else if(onFigure()){
      // The finger disturbs the surface and turns the whole figure, all the way round.
      const p=locate(e);
-     if(p&&figure.drag(p)&&Math.hypot(...p)<1.1&&performance.now()-rubbed>260&&gongVoice.ready()){
-       rubbed=performance.now();gongVoice.strike(e.clientX/innerWidth,{power:.2,rate:Math.hypot(...p)>.62?3:2,hz:2600,short:true});
+     if(p&&figure.drag(p)&&Math.hypot(...p)<1.1&&performance.now()-rubbed>420&&gongVoice.ready()){
+       rubbed=performance.now();gongVoice.strike(e.clientX/innerWidth,{power:.3,rate:Math.hypot(...p)>.62?1.5:1,hz:900,short:true});
      }
      yaw+=(e.clientX-prev.x)*Math.PI*2/Math.min(innerWidth*.86,760);
      pitch=Math.min(1.55,Math.max(-1.55,pitch+(prev.y-e.clientY)*.006));
@@ -356,7 +371,7 @@ export function depthStudy(stage,canvas,language,motion,refresh,seal,halo,format
        const u=overSphere(e);palmAt=u;
        if(Math.hypot(u[0]-trail[0],u[1]-trail[1])>.15&&Math.hypot(...u)<1.1){
          fling(u,.62);trail=u;
-         if(performance.now()-rubbed>260&&gongVoice.ready()){rubbed=performance.now();gongVoice.strike(e.clientX/innerWidth,mode===1?{power:.42,rate:3,hz:900,short:true,rough:true}:{power:.13,rate:2,hz:2200,short:true})}
+         if(performance.now()-rubbed>420&&gongVoice.ready()){rubbed=performance.now();gongVoice.strike(e.clientX/innerWidth,mode===1?{power:.4,rate:2,hz:700,short:true,rough:true}:{power:.25,rate:1,hz:800,short:true})}
        }
      }
      yaw+=(e.clientX-prev.x)*Math.PI*2/Math.min(innerWidth*.86,760);
@@ -468,7 +483,7 @@ export function depthStudy(stage,canvas,language,motion,refresh,seal,halo,format
        }
      }
      last=now;
-     if(figure&&!before0&&form>0&&mode===4&&!motion.matches&&!panel.hidden&&gongVoice.ready())gongVoice.strike(.5,{power:.62,rate:1,hz:1800,clear:true});
+     if(figure&&!before0&&form>0&&mode===4&&!motion.matches&&!panel.hidden&&gongVoice.ready())gongVoice.strike(.5,{power:.8,rate:.5,hz:420,deep:true});
      before0=form>0;
      // Coming closer lets the visitor hear the body of the gong; its real loudness shakes the grains.
      const close=Math.max(0,Math.min(1,(3.2-eye)/1.7)),hum=panel.hidden||mode===VOID?0:close*.8*(1-collapse)+(touches.size&&onFigure()?.35:0);

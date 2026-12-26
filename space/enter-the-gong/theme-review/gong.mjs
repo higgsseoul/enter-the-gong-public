@@ -1,10 +1,9 @@
-import {look,watchLook} from '../resonance/look.mjs?v=20261224180130138';
+import {look,watchLook} from '../resonance/look.mjs?v=20261226031438837';
 const audioURL=new URL('./audio/giant-gong-long.mp3',import.meta.url);
 const strikeRates=[.977,1.013,.963,1.027,.990,1.005];
 const voiceLimit=7;
 // The score carries this same recording at this speed, which puts its body on G. At -12 the gong sits an octave below it.
 export const scoreKey=.9025;
-const grit=Float32Array.from({length:1025},(_,i)=>Math.tanh((i/512-1)*7));
 export const gongDefaults=Object.freeze({weight:.5,pitch:0,tail:10.5,space:.5});
 export const deepGong=Object.freeze({weight:.94,pitch:-8});
 const pitchRatio=semitones=>2**(semitones/12);
@@ -59,9 +58,12 @@ function peakLimiter(context) {
 export function createGongMix(context,buffer,initial=gongDefaults) {
   let settings={...gongDefaults,...initial};
   const master=context.createGain();
-  master.gain.value=.77;
+  master.gain.value=.7;
   const limiter=peakLimiter(context);
-  master.connect(limiter);
+  // What lies under 40 Hz cannot be heard as a note, but it makes small speakers rattle and eats the room above it.
+  let under=master;
+  for(const q of [.541,1.307]){const cut=context.createBiquadFilter();cut.type='highpass';cut.frequency.value=47;cut.Q.value=20*Math.log10(q);under.connect(cut);under=cut}
+  under.connect(limiter);
   const output=context.createGain();output.gain.value=look.volume/100; // moves with the score
   let still=0;
   const settle=()=>output.gain.setTargetAtTime(look.volume/100*(1-.97*still),context.currentTime,.08);
@@ -92,8 +94,8 @@ export function createGongMix(context,buffer,initial=gongDefaults) {
   dynamics.threshold.value=-17;
   dynamics.ratio.value=4.5;
   dynamics.knee.value=20;
-  dynamics.attack.value=.012;
-  dynamics.release.value=.32;
+  dynamics.attack.value=.03;
+  dynamics.release.value=.6;
   dynamics.connect(master);
   const weight=context.createBiquadFilter();
   weight.type='lowshelf';
@@ -168,7 +170,7 @@ export function createGongMix(context,buffer,initial=gongDefaults) {
     if(old.tail!==settings.tail) for(const voice of voices) shapeTail(voice,now);
   }
 
-  function hit(position=.5,at=context.currentTime+.010,{power=1,rate=1,hz=0,short=false,rough=false,clear=false}={}) {
+  function hit(position=.5,at=context.currentTime+.010,{power=1,rate=1,hz=0,short=false,rough=false,deep=false}={}) {
     if(at-last<.105) return false;
     last=at;
     if(voices.length>=voiceLimit) {
@@ -177,6 +179,8 @@ export function createGongMix(context,buffer,initial=gongDefaults) {
       oldest.volume.gain.setTargetAtTime(.0001,at,.065);
       oldest.source.stop(at+.33);
       for(const [osc] of oldest.modes)osc.stop(at+.33);
+      for(const env of oldest.low){env.gain.cancelScheduledValues(at);env.gain.setTargetAtTime(0,at,.09)}
+      oldest.pan=null; // its low notes are still fading through it
     }
     const tone=context.createBufferSource();
     tone.buffer=buffer;
@@ -186,16 +190,15 @@ export function createGongMix(context,buffer,initial=gongDefaults) {
     const volume=context.createGain();
     const audible=voices.filter(voice=>at<voice.started+settings.tail+.09).length;
     volume.gain.setValueAtTime(.0001,at);
-    volume.gain.linearRampToValueAtTime(power*.76/Math.sqrt(1+audible*.27),at+(rough?.004:short?.09:.012));
-    if(rough)volume.gain.setTargetAtTime(.0001,at+.05,short?.16:.42);
+    volume.gain.linearRampToValueAtTime(power*.76/Math.sqrt(1+audible*.27),at+(deep?.42:short?.2:rough?.15:.012));
     if(rough){
-      // Chaos: two gongs a semitone apart, overdriven, and choked before they can settle.
-      const clash=context.createBufferSource(),drive=context.createWaveShaper(),push=context.createGain(),band=context.createBiquadFilter();
+      // Chaos: two gongs a semitone apart, rubbed rather than struck, grinding slowly against each other.
+      const clash=context.createBufferSource(),dark=context.createBiquadFilter();
       clash.buffer=buffer;clash.playbackRate.value=tone.playbackRate.value*1.0595;
-      push.gain.value=2.4;drive.curve=grit;drive.oversample='2x';
-      band.type='bandpass';band.frequency.value=hz||620;band.Q.value=.45;
-      tone.connect(push);clash.connect(push);push.connect(drive).connect(band).connect(volume);
-      clash.start(at);clash.stop(at+2.2);
+      dark.type='lowpass';dark.Q.value=.4;dark.frequency.setValueAtTime((hz||620)*.4,at);
+      dark.frequency.linearRampToValueAtTime(hz||620,at+.5);dark.frequency.setTargetAtTime((hz||620)*.4,at+.5,.8);
+      tone.connect(dark);const other=context.createGain();other.gain.value=.4;clash.connect(other).connect(dark);dark.connect(volume);
+      clash.start(at,.3);clash.stop(at+4.2);
     }else if(hz){
       // Struck near the centre the gong is dark, near the rim it is bright.
       const touch=context.createBiquadFilter();touch.type='lowpass';touch.Q.value=.4;touch.frequency.value=hz;
@@ -210,12 +213,12 @@ export function createGongMix(context,buffer,initial=gongDefaults) {
       decay.connect(pan);
     }
     if(rough){
-      const near=context.createGain(),room=context.createGain();near.gain.value=.85;room.gain.value=.05;
+      const near=context.createGain(),room=context.createGain();near.gain.value=.8;room.gain.value=.5;
       outlet.connect(near).connect(dynamics);outlet.connect(room).connect(hall);
     }else outlet.connect(weight);
-    const modes=[];
+    const modes=[],low=[];
     // Modal bloom under the recorded strike. Keep the same detuning as the sample.
-    if(initial.sustain&&!short&&!rough){
+    if(initial.sustain&&!short&&!rough&&!deep){
       for(const [hz,level,seconds] of [[54.3,.057,20],[80.7,.048,18],[106.4,.054,17],[107.01,.019,14],[175.8,.034,13],[227.6,.018,11]]){
         const osc=context.createOscillator(),env=context.createGain();
         osc.frequency.value=hz*tone.playbackRate.value;
@@ -227,19 +230,19 @@ export function createGongMix(context,buffer,initial=gongDefaults) {
         modes.push([osc,hz]);
       }
     }
-    if(clear){
-      // Return: the pure notes of the score, G and D, bloom out of the strike and stay.
-      for(const [note,level,seconds] of [[196,.05,9],[196.7,.03,9],[293.7,.032,7],[392,.022,6],[587.3,.009,4.5]]){
+    if(deep){
+      // Return: a low G swells up from under the score and stays. The upper notes keep it audible on a phone.
+      for(const [note,level,seconds] of [[49,.16,12],[98,.21,12],[98.35,.11,11],[147,.10,9],[196,.06,8]]){
         const osc=context.createOscillator(),env=context.createGain();
-        osc.frequency.value=note*(rate>1.2?1.5:1);
+        osc.frequency.value=note*(rate>.6?1.5:1);
         env.gain.setValueAtTime(0,at);
-        env.gain.linearRampToValueAtTime(level*power,at+.5);
-        env.gain.setTargetAtTime(0,at+.5,seconds/2);
+        env.gain.linearRampToValueAtTime(level*power/Math.sqrt(1+audible*.8),at+1.1);
+        env.gain.setTargetAtTime(0,at+1.1,seconds/2);
         osc.connect(env).connect(pan??decay);osc.start(at);osc.stop(at+seconds*3.2);
-        osc.onended=()=>osc.disconnect();
+        osc.onended=()=>{osc.disconnect();env.disconnect()};low.push(env);
       }
     }
-    const voice={source:tone,volume,decay,started:at,baseRate,modes,tail:rough?2.4:short?3.2:undefined};
+    const voice={source:tone,volume,decay,started:at,baseRate,modes,low,pan,tail:short?2.2:rough?4:undefined};
     voices.push(voice);
     shapeTail(voice,at);
     (modes[0]?.[0]??tone).onended=()=>{
@@ -249,9 +252,10 @@ export function createGongMix(context,buffer,initial=gongDefaults) {
       tone.disconnect();
       volume.disconnect();
       decay.disconnect();
-      pan?.disconnect();
+      voice.pan?.disconnect();
     };
-    tone.start(at);if(rough)tone.stop(at+2.6);
+    // Without a strike there is no crack: the recording begins after its own attack.
+    tone.start(at,short||rough||deep?.3:0);if(rough)tone.stop(at+4.2);
     return true;
   }
   function mute() {

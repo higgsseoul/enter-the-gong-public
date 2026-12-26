@@ -1,5 +1,5 @@
-import {createGongMix,scoreKey} from '../../space/enter-the-gong/theme-review/gong.mjs?v=20261224180130138';
-import {rooms,words} from './words.mjs?v=20261224180130138';
+import {createGongMix,scoreKey} from '../../space/enter-the-gong/theme-review/gong.mjs?v=20261226031438837';
+import {rooms,words} from './words.mjs?v=20261226031438837';
 const $=id=>document.getElementById(id),canvas=$('view'),calm=matchMedia('(prefers-reduced-motion: reduce)');
 let lang='ko';try{lang=localStorage.getItem('gong-language')||'ko'}catch{}
 const L=words[lang]??words.ko;document.documentElement.lang=words[lang]?lang:'ko';

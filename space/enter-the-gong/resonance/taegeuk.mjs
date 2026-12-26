@@ -119,7 +119,7 @@ export function createTaegeuk(gl){
  const waves=[],data=new Float32Array(WAVES*4),finger={x:0,y:0,press:0,down:false};
  function wave(x,y,power){waves.unshift({x,y,power,age:0});waves.length=Math.min(waves.length,WAVES)}
  let trail=null;
- return {
+ return {warm:build,
    build,
    press(p){finger.down=true;finger.x=p[0];finger.y=p[1];trail=p;wave(p[0],p[1],1)},
    drag(p){
